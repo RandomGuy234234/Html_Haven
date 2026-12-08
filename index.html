@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML Haven — Browser Game Studio & GameHub</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #161920;
+    --sidebar: #12151c;
+    --border: #262b36;
+    --text: #e6e8ee;
+    --muted: #8b949e;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --gold: #f59e0b;
+    --user-msg: #1e293b;
+    --ai-msg: #1b1f27;
+    --ok: #22c55e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+  }
+  header strong { color: #fff; margin-right: 4px; font-size: 14px; }
+  select, input, button {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 9px;
+    font-size: 12px;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  button {
+    cursor: pointer;
+    background: #212631;
+    font-weight: 500;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover { background: #2c3342; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: var(--accent-hover); }
+  button.gold { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+  button.gold:hover { background: rgba(245, 158, 11, 0.25); }
+  button.danger:hover { background: #7f1d1d; border-color: #991b1b; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .spacer { flex: 1; }
+  #save-badge {
+    font-size: 11px;
+    color: var(--ok);
+    opacity: 0.9;
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* Vertical Project List Sidebar */
+  #project-sidebar {
+    width: 235px;
+    min-width: 200px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+  .nav-tabs {
+    display: flex;
+    padding: 6px;
+    gap: 5px;
+    border-bottom: 1px solid var(--border);
+    background: #0e1016;
+  }
+  .nav-tab {
+    flex: 1;
+    padding: 6px 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: center;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+  }
+  .nav-tab.active {
+    background: #1e2430;
+    border-color: var(--border);
+    color: #fff;
+  }
+  .sidebar-top {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  #project-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .proj-item {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 8px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .proj-item:hover { background: #1c212b; }
+  .proj-item.active {
+    border-color: var(--accent);
+    background: #192233;
+  }
+  .proj-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+  .proj-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .proj-badge {
+    font-size: 10px;
+    font-family: monospace;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .proj-btns {
+    display: flex;
+    gap: 4px;
+  }
+  .proj-btns button {
+    padding: 2px 5px;
+    font-size: 10.5px;
+    border-radius: 4px;
+  }
+  .ready-toggle.is-ready {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: var(--gold);
+    color: #fcd34d;
+  }
+
+  /* Studio Container */
+  #studio-container {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+  #chat-pane {
+    width: 36%;
+    min-width: 300px;
+    max-width: 540px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    background: var(--panel);
+  }
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .msg {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg.user { background: var(--user-msg); align-self: flex-end; max-width: 90%; border: 1px solid #334155; }
+  .msg.ai { background: var(--ai-msg); align-self: flex-start; max-width: 95%; border: 1px solid var(--border); }
+  .msg.sys { background: transparent; color: var(--muted); font-size: 12px; text-align: center; padding: 4px; }
+  .code-pill {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 8px;
+    background: rgba(59, 130, 246, 0.15);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    color: #93c5fd;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 11px;
+  }
+
+  #input-area {
+    padding: 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  textarea#prompt {
+    width: 100%;
+    height: 76px;
+    resize: none;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+  .input-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .hint { font-size: 11px; color: var(--muted); }
+
+  #artifact-pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #090a0d;
+  }
+  #artifact-toolbar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+  }
+  #version-label { color: var(--muted); font-family: monospace; }
+  #preview-container {
+    flex: 1;
+    position: relative;
+    display: flex;
+  }
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: #000;
+  }
+  #code-view {
+    display: none;
+    width: 100%;
+    height: 100%;
+    background: #0d1017;
+    color: #c9d1d9;
+    font-family: "Fira Code", Consolas, monospace;
+    font-size: 12px;
+    padding: 14px;
+    border: none;
+    resize: none;
+    overflow: auto;
+  }
+
+  /* Ready to Play (GameHub) Tab */
+  #ready-tab-container {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  #ready-grid-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .ready-header {
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ready-header h2 { font-size: 18px; color: #fff; }
+  .ready-header p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  #ready-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 14px;
+  }
+  .ready-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ready-card:hover { border-color: var(--gold); }
+  .ready-card h3 { font-size: 15px; color: #fff; margin-bottom: 4px; }
+  .ready-card .meta { font-size: 12px; color: var(--muted); }
+  .ready-card-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .empty-ready {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+  }
+
+  /* Full-Pane Ready Player */
+  #ready-player {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    background: #000;
+  }
+  #ready-player-bar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #ready-player-title { font-weight: 700; font-size: 13.5px; color: #fff; }
+  #ready-iframe { flex: 1; width: 100%; border: none; background: #000; }
+</style>
+</head>
+<body>
+
+<header>
+  <strong>HTML Haven</strong>
+  <input id="apikeys" type="password" size="42" placeholder="Paste 1+ API keys separated by commas (AQ..., AIza..., gsk_..., sk-or-...)" />
+  <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;">
+    <input id="use-ollama" type="checkbox" /> + Local Ollama
+  </label>
+  <input id="ollama-model" type="text" size="14" value="qwen2.5-coder:7b" title="Local Ollama model fallback" />
+  <button id="save-cfg" class="primary">Save Keys</button>
+  <span id="route-summary" class="hint"></span>
+  <div class="spacer"></div>
+  <span id="save-badge">✓ Auto-saved</span>
+</header>
+
+<main>
+  <!-- Vertical Project Sidebar -->
+  <aside id="project-sidebar">
+    <div class="nav-tabs">
+      <button id="nav-studio" class="nav-tab active">Studio</button>
+      <button id="nav-ready" class="nav-tab">Ready to Play (<span id="ready-count">0</span>)</button>
+    </div>
+    <div class="sidebar-top">
+      <span>Projects</span>
+      <button id="new-proj" class="primary" style="padding:2px 7px;font-size:11px;">+ New</button>
+    </div>
+    <div id="project-list"></div>
+  </aside>
+
+  <!-- Studio View -->
+  <div id="studio-container">
+    <section id="chat-pane">
+      <div id="messages"></div>
+      <div id="input-area">
+        <textarea id="prompt" placeholder="Describe your game or ask for changes (e.g., 'Make a 3D lava parkour game' or 'Add 2-player PeerJS room-code multiplayer')..."></textarea>
+        <div class="input-actions">
+          <span class="hint">Enter to send • Shift+Enter for newline</span>
+          <button id="send-btn" class="primary">Build / Update</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="artifact-pane">
+      <div id="artifact-toolbar">
+        <button id="prev-ver" disabled>◀ Prev</button>
+        <span id="version-label">v0 / v0</span>
+        <button id="next-ver" disabled>Next ▶</button>
+        <button id="toolbar-ready" class="gold" disabled>☆ Mark Ready</button>
+        <div class="spacer"></div>
+        <button id="toggle-code">View Code</button>
+        <button id="reload-game">Restart</button>
+        <button id="fullscreen-game">Fullscreen</button>
+        <button id="publish-hub" class="gold" title="Copy #game= link & open GitHub Discussions">Publish to GameHub</button>
+        <button id="share-link" title="Copy compressed #game= URL">Share Link</button>
+        <button id="export-html" class="primary">Export .html</button>
+      </div>
+      <div id="preview-container">
+        <iframe id="sandbox" sandbox="allow-scripts allow-pointer-lock allow-same-origin"></iframe>
+        <textarea id="code-view" spellcheck="false"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <!-- Ready to Play (GameHub) Tab -->
+  <div id="ready-tab-container">
+    <div id="ready-grid-wrap">
+      <div class="ready-header">
+        <div>
+          <h2>Ready to Play — GameHub</h2>
+          <p>Games marked "Ready" in your project list appear here. Publish them to GitHub Discussions so others can play & remix!</p>
+        </div>
+        <button id="open-discussions-btn" class="primary">Open GitHub Discussions</button>
+      </div>
+      <div id="ready-grid"></div>
+    </div>
+
+    <div id="ready-player">
+      <div id="ready-player-bar">
+        <button id="ready-back">← Back to Ready Games</button>
+        <span id="ready-player-title">Game</span>
+        <div class="spacer"></div>
+        <button id="ready-remix" class="primary">Remix in Studio</button>
+        <button id="ready-restart">Restart</button>
+        <button id="ready-fullscreen">Fullscreen</button>
+        <button id="ready-publish" class="gold">Publish to GameHub</button>
+        <button id="ready-share">Share Link</button>
+      </div>
+      <iframe id="ready-iframe" sandbox="allow-scripts allow-pointer-lock allow-same-origin"></iframe>
+    </div>
+  </div>
+</main>
+
+<script>
+// Replace YOUR_USERNAME with your GitHub username so Publish opens your repo's Discussions page directly
+const GITHUB_DISCUSSIONS_URL = "https://github.com/YOUR_USERNAME/html-haven/discussions";
+
+const SYSTEM_PROMPT = `You are an expert HTML5 game developer for HTML Haven.
+CRITICAL RULES:
+1. Always output a COMPLETE, self-contained, single-file HTML5 document inside a \`\`\`html code block.
+2. Put all CSS inside <style> and all JavaScript inside <script>. Never use external images, audio files, or third-party CDNs EXCEPT PeerJS (https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js) when the user asks for online multiplayer.
+3. For graphics and audio, use HTML5 <canvas>, Three.js/WebGL procedural geometry if 3D, and Web Audio API for sound effects.
+4. Never omit code with placeholders like "// rest of code here". Output the entire playable file every time.
+5. Make the canvas responsive to window size, include a clean Start / Game Over overlay with score tracking, and call e.preventDefault() on Arrow keys and Spacebar so the page never scrolls.
+6. Keep explanations outside the code block brief (1-2 sentences).`;
+
+const STORAGE_PROJECTS = "gamestudio_projects_v2";
+const STORAGE_ACTIVE = "gamestudio_active_id_v2";
+const STORAGE_CFG = "gamestudio_cascade_cfg_v2";
+
+let projects = [];
+let activeId = null;
+let currentView = "studio";
+let activeReadyPlayer = null;
+let showingCode = false;
+let rrOffset = 0;
+
+const els = {
+  apikeys: document.getElementById("apikeys"),
+  useOllama: document.getElementById("use-ollama"),
+  ollamaModel: document.getElementById("ollama-model"),
+  saveCfg: document.getElementById("save-cfg"),
+  routeSummary: document.getElementById("route-summary"),
+  saveBadge: document.getElementById("save-badge"),
+  navStudio: document.getElementById("nav-studio"),
+  navReady: document.getElementById("nav-ready"),
+  readyCount: document.getElementById("ready-count"),
+  projectList: document.getElementById("project-list"),
+  newProj: document.getElementById("new-proj"),
+  studioContainer: document.getElementById("studio-container"),
+  readyTabContainer: document.getElementById("ready-tab-container"),
+  readyGridWrap: document.getElementById("ready-grid-wrap"),
+  readyGrid: document.getElementById("ready-grid"),
+  openDiscussionsBtn: document.getElementById("open-discussions-btn"),
+  readyPlayer: document.getElementById("ready-player"),
+  readyBack: document.getElementById("ready-back"),
+  readyPlayerTitle: document.getElementById("ready-player-title"),
+  readyRemix: document.getElementById("ready-remix"),
+  readyRestart: document.getElementById("ready-restart"),
+  readyFullscreen: document.getElementById("ready-fullscreen"),
+  readyPublish: document.getElementById("ready-publish"),
+  readyShare: document.getElementById("ready-share"),
+  readyIframe: document.getElementById("ready-iframe"),
+  messages: document.getElementById("messages"),
+  prompt: document.getElementById("prompt"),
+  sendBtn: document.getElementById("send-btn"),
+  sandbox: document.getElementById("sandbox"),
+  codeView: document.getElementById("code-view"),
+  prevVer: document.getElementById("prev-ver"),
+  nextVer: document.getElementById("next-ver"),
+  verLabel: document.getElementById("version-label"),
+  toolbarReady: document.getElementById("toolbar-ready"),
+  toggleCode: document.getElementById("toggle-code"),
+  reloadGame: document.getElementById("reload-game"),
+  fullscreenGame: document.getElementById("fullscreen-game"),
+  publishHub: document.getElementById("publish-hub"),
+  shareLink: document.getElementById("share-link"),
+  exportHtml: document.getElementById("export-html")
+};
+
+/* --- Compressed #game= Share Links & GitHub Discussions Publish --- */
+async function compressString(str) {
+  if (typeof CompressionStream === "undefined") {
+    return "raw_" + btoa(unescape(encodeURIComponent(str)));
+  }
+  const stream = new Blob([str]).stream().pipeThrough(new CompressionStream("gzip"));
+  const buf = await new Response(stream).arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return "gz_" + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function decompressString(encoded) {
+  if (encoded.startsWith("raw_")) {
+    return decodeURIComponent(escape(atob(encoded.slice(4))));
+  }
+  const b64 = encoded.replace(/^gz_/, "").replace(/-/g, "+").replace(/_/g, "/");
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return await new Response(stream).text();
+}
+
+async function generateShareUrl(proj) {
+  const payload = JSON.stringify({
+    n: proj.name,
+    h: proj.versions[proj.currentVer]
+  });
+  const packed = await compressString(payload);
+  const base = window.location.href.split("#")[0];
+  return `${base}#game=${packed}`;
+}
+
+async function copyShareUrl(proj) {
+  if (!proj || proj.currentVer < 0 || !proj.versions[proj.currentVer]) return;
+  try {
+    const url = await generateShareUrl(proj);
+    await navigator.clipboard.writeText(url);
+    alert(`Share link copied! (${url.length.toLocaleString()} chars)\n\nPaste it into GitHub Discussions or comments so anyone can play immediately.`);
+  } catch (err) {
+    alert("Could not copy share link: " + err.message);
+  }
+}
+
+async function publishToGameHub(proj) {
+  if (!proj || proj.currentVer < 0 || !proj.versions[proj.currentVer]) return;
+  try {
+    const url = await generateShareUrl(proj);
+    const postText = `### 🕹️ ${proj.name}\n\n**[▶ Play ${proj.name} in HTML Haven](${url})**\n\n*(Click the link above to play immediately or remix it in Studio!)*`;
+    await navigator.clipboard.writeText(postText);
+    const openNow = confirm(
+      `Game post copied to your clipboard!\n\nClick OK to open GitHub Discussions so you can paste and publish "${proj.name}" in the GameHub category.`
+    );
+    if (openNow && !GITHUB_DISCUSSIONS_URL.includes("YOUR_USERNAME")) {
+      window.open(GITHUB_DISCUSSIONS_URL, "_blank", "noopener");
+    } else if (openNow) {
+      alert("Tip: Update GITHUB_DISCUSSIONS_URL in index.html with your GitHub username so OK opens your Discussions tab automatically!");
+    }
+  } catch (err) {
+    alert("Could not prepare GameHub post: " + err.message);
+  }
+}
+
+async function checkSharedHashOnLoad() {
+  const hash = window.location.hash || "";
+  if (!hash.startsWith("#game=")) return false;
+  try {
+    const json = await decompressString(hash.slice(6));
+    const data = JSON.parse(json);
+    if (data && data.h) {
+      const sharedProj = {
+        id: "shared_" + Date.now(),
+        name: data.n || "Shared Community Game",
+        ready: true,
+        chatHistory: [],
+        uiMessages: [{ role: "sys", text: "Loaded from shared community link. Click 'Remix in Studio' to edit it with your AI!" }],
+        versions: [data.h],
+        currentVer: 0,
+        updatedAt: Date.now()
+      };
+      switchView("ready");
+      openReadyPlayer(sharedProj, true);
+      return true;
+    }
+  } catch (e) {
+    console.warn("Could not load #game= URL:", e);
+  }
+  return false;
+}
+
+/* --- Multi-Key & Multi-Provider Cascade --- */
+function buildCascadeRoutes() {
+  const rawKeys = els.apikeys.value
+    .split(/[\n,]+/)
+    .map(k => k.trim().replace(/^["']|["']$/g, ""))
+    .filter(Boolean);
+
+  const routes = [];
+  rawKeys.forEach((key, idx) => {
+    const label = `Key #${idx + 1}`;
+    if (key.startsWith("AQ.") || key.startsWith("AIza")) {
+      routes.push({ provider: "gemini", label: `${label} (Gemini 3.5 Flash-Lite)`, model: "gemini-3.5-flash-lite", key });
+      routes.push({ provider: "gemini", label: `${label} (Gemini 3.5 Flash)`, model: "gemini-3.5-flash", key });
+      routes.push({ provider: "gemini", label: `${label} (Gemma 3 27B)`, model: "gemma-3-27b-it", key });
+    } else if (key.startsWith("gsk_")) {
+      routes.push({ provider: "openai", label: `${label} (Groq Llama 3.3 70B)`, endpoint: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile", key });
+    } else if (key.startsWith("sk-or-")) {
+      routes.push({ provider: "openai", label: `${label} (OpenRouter Qwen3 Coder)`, endpoint: "https://openrouter.ai/api/v1/chat/completions", model: "qwen/qwen3-coder:free", key });
+    } else if (key.startsWith("csk-")) {
+      routes.push({ provider: "openai", label: `${label} (Cerebras Qwen 32B)`, endpoint: "https://api.cerebras.ai/v1/chat/completions", model: "qwen-3-32b", key });
+    } else {
+      routes.push({ provider: "openai", label: `${label} (OpenAI-Compatible)`, endpoint: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini", key });
+    }
+  });
+
+  if (els.useOllama.checked) {
+    const m = els.ollamaModel.value.trim() || "qwen2.5-coder:7b";
+    routes.push({
+      provider: "openai",
+      label: `Local Ollama (${m})`,
+      endpoint: "http://localhost:11434/v1/chat/completions",
+      model: m,
+      key: ""
+    });
+  }
+  return routes;
+}
+
+function updateRouteSummary() {
+  const routes = buildCascadeRoutes();
+  els.routeSummary.textContent = routes.length
+    ? `${routes.length} fallback route${routes.length > 1 ? "s" : ""} armed`
+    : "No keys saved yet";
+}
+
+function flashSaved() {
+  els.saveBadge.textContent = "✓ Auto-saved";
+  els.saveBadge.style.color = "var(--ok)";
+  els.saveBadge.style.opacity = "1";
+}
+
+function persistAll() {
+  try {
+    localStorage.setItem(STORAGE_PROJECTS, JSON.stringify(projects));
+    localStorage.setItem(STORAGE_ACTIVE, activeId || "");
+    flashSaved();
+  } catch (e) {
+    els.saveBadge.textContent = "⚠ Storage full (export old games)";
+    els.saveBadge.style.color = "#f59e0b";
+  }
+}
+
+function getActiveProject() {
+  return projects.find(p => p.id === activeId) || null;
+}
+
+function createProject(name = "Untitled Game", initialHtml = null) {
+  const proj = {
+    id: "proj_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    name,
+    ready: false,
+    chatHistory: [],
+    uiMessages: [],
+    versions: initialHtml ? [initialHtml] : [],
+    currentVer: initialHtml ? 0 : -1,
+    updatedAt: Date.now()
+  };
+  projects.unshift(proj);
+  activeId = proj.id;
+  persistAll();
+  renderProjectList();
+  renderActiveProject();
+  return proj;
+}
+
+function toggleProjectReady(projId) {
+  const proj = projects.find(p => p.id === projId);
+  if (!proj) return;
+  if (proj.versions.length === 0) {
+    alert("Build at least v1 of this game before marking it Ready to Play!");
+    return;
+  }
+  proj.ready = !proj.ready;
+  persistAll();
+  renderProjectList();
+  updateToolbarReadyBtn();
+  if (currentView === "ready") renderReadyGrid();
+}
+
+/* --- Vertical Project List Rendering --- */
+function renderProjectList() {
+  els.projectList.innerHTML = "";
+  const readyCount = projects.filter(p => p.ready && p.versions.length > 0).length;
+  els.readyCount.textContent = readyCount;
+
+  projects.forEach(p => {
+    const item = document.createElement("div");
+    item.className = "proj-item" + (p.id === activeId && currentView === "studio" ? " active" : "");
+    item.addEventListener("click", (e) => {
+      if (e.target.tagName === "BUTTON") return;
+      activeId = p.id;
+      persistAll();
+      switchView("studio");
+      renderProjectList();
+      renderActiveProject();
+    });
+
+    const row = document.createElement("div");
+    row.className = "proj-row";
+
+    const title = document.createElement("div");
+    title.className = "proj-title";
+    title.textContent = p.name;
+    title.title = p.name;
+
+    const badge = document.createElement("span");
+    badge.className = "proj-badge";
+    badge.textContent = `${p.versions.length}v`;
+
+    row.appendChild(title);
+    row.appendChild(badge);
+
+    const btns = document.createElement("div");
+    btns.className = "proj-btns";
+
+    const readyBtn = document.createElement("button");
+    readyBtn.className = "ready-toggle" + (p.ready ? " is-ready" : "");
+    readyBtn.textContent = p.ready ? "★ Ready" : "☆ Ready";
+    readyBtn.title = "Send to Ready to Play tab";
+    readyBtn.addEventListener("click", () => toggleProjectReady(p.id));
+
+    const renBtn = document.createElement("button");
+    renBtn.textContent = "Rename";
+    renBtn.addEventListener("click", () => {
+      const next = prompt("Enter project name:", p.name);
+      if (next && next.trim()) {
+        p.name = next.trim();
+        persistAll();
+        renderProjectList();
+        if (currentView === "ready") renderReadyGrid();
+      }
+    });
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "danger";
+    delBtn.textContent = "Del";
+    delBtn.addEventListener("click", () => {
+      if (projects.length <= 1) {
+        alert("Cannot delete the last remaining project. Create a new one first.");
+        return;
+      }
+      if (!confirm(`Delete "${p.name}" and all its versions?`)) return;
+      projects = projects.filter(x => x.id !== p.id);
+      if (activeId === p.id) activeId = projects[0].id;
+      persistAll();
+      renderProjectList();
+      renderActiveProject();
+      if (currentView === "ready") renderReadyGrid();
+    });
+
+    btns.appendChild(readyBtn);
+    btns.appendChild(renBtn);
+    btns.appendChild(delBtn);
+
+    item.appendChild(row);
+    item.appendChild(btns);
+    els.projectList.appendChild(item);
+  });
+}
+
+/* --- View Switching: Studio vs Ready to Play --- */
+function switchView(view) {
+  currentView = view;
+  els.navStudio.classList.toggle("active", view === "studio");
+  els.navReady.classList.toggle("active", view === "ready");
+  els.studioContainer.style.display = view === "studio" ? "flex" : "none";
+  els.readyTabContainer.style.display = view === "ready" ? "flex" : "none";
+  renderProjectList();
+  if (view === "ready") {
+    closeReadyPlayer();
+    renderReadyGrid();
+  }
+}
+
+function renderReadyGrid() {
+  const readyProjects = projects.filter(p => p.ready && p.versions.length > 0);
+  els.readyGrid.innerHTML = "";
+
+  if (readyProjects.length === 0) {
+    els.readyGrid.innerHTML = `
+      <div class="empty-ready">
+        <h3>No games marked "Ready to Play" yet</h3>
+        <p style="margin-top:8px;">Click <strong>☆ Ready</strong> on any project in the left sidebar (or <strong>☆ Mark Ready</strong> in the toolbar) to send it here.</p>
+      </div>`;
+    return;
+  }
+
+  readyProjects.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "ready-card";
+
+    const top = document.createElement("div");
+    const h3 = document.createElement("h3");
+    h3.textContent = p.name;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = `Version v${p.currentVer + 1} • Ready to play`;
+    top.appendChild(h3);
+    top.appendChild(meta);
+
+    const btns = document.createElement("div");
+    btns.className = "ready-card-btns";
+
+    const playBtn = document.createElement("button");
+    playBtn.className = "primary";
+    playBtn.textContent = "▶ Play";
+    playBtn.addEventListener("click", () => openReadyPlayer(p, false));
+
+    const pubBtn = document.createElement("button");
+    pubBtn.className = "gold";
+    pubBtn.textContent = "Publish";
+    pubBtn.addEventListener("click", () => publishToGameHub(p));
+
+    const shareBtn = document.createElement("button");
+    shareBtn.textContent = "Share Link";
+    shareBtn.addEventListener("click", () => copyShareUrl(p));
+
+    btns.appendChild(playBtn);
+    btns.appendChild(pubBtn);
+    btns.appendChild(shareBtn);
+
+    card.appendChild(top);
+    card.appendChild(btns);
+    els.readyGrid.appendChild(card);
+  });
+}
+
+function openReadyPlayer(proj, isSharedExternal) {
+  activeReadyPlayer = { proj, isSharedExternal };
+  els.readyGridWrap.style.display = "none";
+  els.readyPlayer.style.display = "flex";
+  els.readyPlayerTitle.textContent = proj.name;
+  els.readyIframe.srcdoc = proj.versions[proj.currentVer];
+  els.readyIframe.focus();
+}
+
+function closeReadyPlayer() {
+  activeReadyPlayer = null;
+  els.readyIframe.srcdoc = "";
+  els.readyPlayer.style.display = "none";
+  els.readyGridWrap.style.display = "block";
+}
+
+function updateToolbarReadyBtn() {
+  const proj = getActiveProject();
+  const hasBuild = proj && proj.currentVer >= 0 && proj.versions.length > 0;
+  els.toolbarReady.disabled = !hasBuild;
+  els.toolbarReady.textContent = proj && proj.ready ? "★ Ready to Play" : "☆ Mark Ready";
+}
+
+function renderActiveProject() {
+  const proj = getActiveProject();
+  if (!proj) return;
+  els.messages.innerHTML = "";
+
+  if (proj.uiMessages.length === 0) {
+    appendSysDom("Paste 1+ free API keys above (AQ..., AIza..., gsk_..., sk-or-...), click Save Keys, and describe any HTML5 game to build.");
+  } else {
+    proj.uiMessages.forEach(m => {
+      if (m.role === "sys") appendSysDom(m.text);
+      else appendMsgDom(m.role, m.text, m.verTag);
+    });
+  }
+
+  if (proj.currentVer >= 0 && proj.versions[proj.currentVer]) {
+    const html = proj.versions[proj.currentVer];
+    els.sandbox.srcdoc = html;
+    els.codeView.value = html;
+    els.verLabel.textContent = `v${proj.currentVer + 1} / v${proj.versions.length}`;
+    els.prevVer.disabled = proj.currentVer <= 0;
+    els.nextVer.disabled = proj.currentVer >= proj.versions.length - 1;
+  } else {
+    els.sandbox.srcdoc = "";
+    els.codeView.value = "";
+    els.verLabel.textContent = "v0 / v0";
+    els.prevVer.disabled = true;
+    els.nextVer.disabled = true;
+  }
+  updateToolbarReadyBtn();
+}
+
+function appendSysDom(text) {
+  const div = document.createElement("div");
+  div.className = "msg sys";
+  div.textContent = text;
+  els.messages.appendChild(div);
+  els.messages.scrollTop = els.messages.scrollHeight;
+}
+
+function appendMsgDom(role, text, verTag = null) {
+  const div = document.createElement("div");
+  div.className = `msg ${role}`;
+  const cleanText = text.replace(/```html[\s\S]*?```/gi, "").trim();
+  div.textContent = cleanText || (verTag ? "Updated playable build." : text);
+  if (verTag) {
+    const pill = document.createElement("div");
+    pill.className = "code-pill";
+    pill.textContent = `✓ ${verTag}`;
+    div.appendChild(pill);
+  }
+  els.messages.appendChild(div);
+  els.messages.scrollTop = els.messages.scrollHeight;
+  return div;
+}
+
+function setVersion(index) {
+  const proj = getActiveProject();
+  if (!proj || index < 0 || index >= proj.versions.length) return;
+  proj.currentVer = index;
+  const html = proj.versions[index];
+  els.sandbox.srcdoc = html;
+  els.codeView.value = html;
+  els.verLabel.textContent = `v${index + 1} / v${proj.versions.length}`;
+  els.prevVer.disabled = index <= 0;
+  els.nextVer.disabled = index >= proj.versions.length - 1;
+  updateToolbarReadyBtn();
+  persistAll();
+}
+
+function extractHtml(markdown) {
+  const match = markdown.match(/```html\s*([\s\S]*?)```/i) || markdown.match(/```\s*(<!DOCTYPE html[\s\S]*?)```/i);
+  if (match) return match[1].trim();
+  if (markdown.includes("<!DOCTYPE html") || markdown.includes("<html")) {
+    const start = markdown.indexOf("<");
+    const end = markdown.lastIndexOf(">");
+    if (start !== -1 && end > start) return markdown.slice(start, end + 1);
+  }
+  return null;
+}
+
+async function callSingleRoute(route, apiMessages) {
+  if (route.provider === "gemini") {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(route.model)}:generateContent`;
+    const contents = apiMessages.map(m => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content }]
+    }));
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": route.key
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents,
+        generationConfig: { temperature: 0.4 }
+      })
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      const err = new Error(`[${route.label}] HTTP ${res.status}: ${errText.slice(0, 180)}`);
+      err.status = res.status;
+      throw err;
+    }
+    const data = await res.json();
+    return data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+  } else {
+    const headers = { "Content-Type": "application/json" };
+    if (route.key) headers["Authorization"] = `Bearer ${route.key}`;
+    const res = await fetch(route.endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        model: route.model,
+        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...apiMessages],
+        temperature: 0.4
+      })
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      const err = new Error(`[${route.label}] HTTP ${res.status}: ${errText.slice(0, 180)}`);
+      err.status = res.status;
+      throw err;
+    }
+    const data = await res.json();
+    return data.choices?.[0]?.message?.content || "";
+  }
+}
+
+async function sendPrompt() {
+  const proj = getActiveProject();
+  const text = els.prompt.value.trim();
+  if (!text || !proj) return;
+
+  const baseRoutes = buildCascadeRoutes();
+  if (baseRoutes.length === 0) {
+    appendSysDom("Paste at least one API key in the top bar (or check Local Ollama) and click Save Keys first.");
+    return;
+  }
+
+  const shift = rrOffset % baseRoutes.length;
+  const routes = [...baseRoutes.slice(shift), ...baseRoutes.slice(0, shift)];
+  rrOffset++;
+
+  if (proj.versions.length === 0 && proj.name === "Untitled Game") {
+    proj.name = text.slice(0, 32) + (text.length > 32 ? "..." : "");
+    renderProjectList();
+  }
+
+  els.prompt.value = "";
+  els.sendBtn.disabled = true;
+
+  proj.uiMessages.push({ role: "user", text });
+  appendMsgDom("user", text);
+  persistAll();
+
+  const apiMessages = [...proj.chatHistory.slice(-4)];
+  let userPayload = text;
+  if (proj.currentVer >= 0) {
+    userPayload = `Current working HTML code:\n\`\`\`html\n${proj.versions[proj.currentVer]}\n\`\`\`\n\nRequested changes: ${text}`;
+  }
+  apiMessages.push({ role: "user", content: userPayload });
+
+  const statusMsg = appendMsgDom("ai", `Building with ${routes[0].label}...`);
+  let reply = null;
+  let usedRoute = null;
+  let lastErr = null;
+
+  for (let i = 0; i < routes.length; i++) {
+    const route = routes[i];
+    if (i > 0) {
+      statusMsg.textContent = `Route busy/limited (${lastErr?.status || "network"}). Switching to ${route.label}...`;
+      await new Promise(r => setTimeout(r, 800));
+    }
+    try {
+      reply = await callSingleRoute(route, apiMessages);
+      usedRoute = route;
+      break;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+
+  if (reply !== null) {
+    const html = extractHtml(reply);
+    statusMsg.remove();
+
+    if (html) {
+      proj.versions.push(html);
+      const verTag = `Loaded v${proj.versions.length} via ${usedRoute.label}`;
+      setVersion(proj.versions.length - 1);
+      proj.uiMessages.push({ role: "ai", text: reply, verTag });
+      appendMsgDom("ai", reply, verTag);
+      proj.chatHistory.push({ role: "user", content: text });
+      proj.chatHistory.push({ role: "assistant", content: "Updated the game HTML successfully." });
+      renderProjectList();
+    } else {
+      proj.uiMessages.push({ role: "ai", text: reply });
+      appendMsgDom("ai", reply);
+      proj.chatHistory.push({ role: "user", content: text });
+      proj.chatHistory.push({ role: "assistant", content: reply });
+    }
+    proj.updatedAt = Date.now();
+    persistAll();
+  } else {
+    statusMsg.textContent = `All ${routes.length} routes failed.\nLast error: ${lastErr?.message || "Unknown error"}\n\nTip: Make sure you copied the full key (not the shortened preview) and clicked Save Keys.`;
+  }
+
+  els.sendBtn.disabled = false;
+  els.sandbox.focus();
+}
+
+// Config persistence
+function loadConfig() {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_CFG) || "{}");
+  els.apikeys.value = saved.apikeys || "";
+  els.useOllama.checked = Boolean(saved.useOllama);
+  els.ollamaModel.value = saved.ollamaModel || "qwen2.5-coder:7b";
+  updateRouteSummary();
+}
+
+els.saveCfg.addEventListener("click", () => {
+  localStorage.setItem(STORAGE_CFG, JSON.stringify({
+    apikeys: els.apikeys.value.trim(),
+    useOllama: els.useOllama.checked,
+    ollamaModel: els.ollamaModel.value.trim()
+  }));
+  updateRouteSummary();
+  appendSysDom(`Saved! ${els.routeSummary.textContent}.`);
+});
+
+// Sidebar & Tab controls
+els.navStudio.addEventListener("click", () => switchView("studio"));
+els.navReady.addEventListener("click", () => switchView("ready"));
+els.newProj.addEventListener("click", () => {
+  createProject("Untitled Game");
+  switchView("studio");
+});
+els.toolbarReady.addEventListener("click", () => {
+  const proj = getActiveProject();
+  if (proj) toggleProjectReady(proj.id);
+});
+
+els.openDiscussionsBtn.addEventListener("click", () => {
+  if (!GITHUB_DISCUSSIONS_URL.includes("YOUR_USERNAME")) {
+    window.open(GITHUB_DISCUSSIONS_URL, "_blank", "noopener");
+  } else {
+    alert("Set GITHUB_DISCUSSIONS_URL at the top of the script in index.html to your GitHub repo's Discussions link!");
+  }
+});
+
+// Editor & Preview controls
+els.sendBtn.addEventListener("click", sendPrompt);
+els.prompt.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendPrompt();
+  }
+});
+
+els.prevVer.addEventListener("click", () => {
+  const proj = getActiveProject();
+  if (proj) setVersion(proj.currentVer - 1);
+});
+
+els.nextVer.addEventListener("click", () => {
+  const proj = getActiveProject();
+  if (proj) setVersion(proj.currentVer + 1);
+});
+
+els.toggleCode.addEventListener("click", () => {
+  const proj = getActiveProject();
+  showingCode = !showingCode;
+  els.sandbox.style.display = showingCode ? "none" : "block";
+  els.codeView.style.display = showingCode ? "block" : "none";
+  els.toggleCode.textContent = showingCode ? "View Game" : "View Code";
+  if (!showingCode && proj && proj.currentVer >= 0 && proj.versions[proj.currentVer] !== els.codeView.value) {
+    proj.versions[proj.currentVer] = els.codeView.value;
+    els.sandbox.srcdoc = els.codeView.value;
+    persistAll();
+  }
+});
+
+els.reloadGame.addEventListener("click", () => {
+  const proj = getActiveProject();
+  if (proj && proj.currentVer >= 0) {
+    els.sandbox.srcdoc = proj.versions[proj.currentVer];
+    els.sandbox.focus();
+  }
+});
+
+els.fullscreenGame.addEventListener("click", () => {
+  if (els.sandbox.requestFullscreen) els.sandbox.requestFullscreen();
+});
+
+els.publishHub.addEventListener("click", () => publishToGameHub(getActiveProject()));
+els.shareLink.addEventListener("click", () => copyShareUrl(getActiveProject()));
+
+els.exportHtml.addEventListener("click", () => {
+  const proj = getActiveProject();
+  if (!proj || proj.currentVer < 0) return;
+  const safeName = proj.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "game";
+  const blob = new Blob([proj.versions[proj.currentVer]], { type: "text/html" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${safeName}-v${proj.currentVer + 1}.html`;
+  a.click();
+});
+
+// Ready Player controls
+els.readyBack.addEventListener("click", () => {
+  if (window.location.hash.startsWith("#game=")) {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+  closeReadyPlayer();
+  renderReadyGrid();
+});
+
+els.readyRestart.addEventListener("click", () => {
+  if (activeReadyPlayer) {
+    const { proj } = activeReadyPlayer;
+    els.readyIframe.srcdoc = proj.versions[proj.currentVer];
+    els.readyIframe.focus();
+  }
+});
+
+els.readyFullscreen.addEventListener("click", () => {
+  if (els.readyIframe.requestFullscreen) els.readyIframe.requestFullscreen();
+});
+
+els.readyPublish.addEventListener("click", () => {
+  if (activeReadyPlayer) publishToGameHub(activeReadyPlayer.proj);
+});
+
+els.readyShare.addEventListener("click", () => {
+  if (activeReadyPlayer) copyShareUrl(activeReadyPlayer.proj);
+});
+
+els.readyRemix.addEventListener("click", () => {
+  if (!activeReadyPlayer) return;
+  const { proj, isSharedExternal } = activeReadyPlayer;
+  if (isSharedExternal) {
+    const cloned = createProject(proj.name + " (Remix)", proj.versions[proj.currentVer]);
+    cloned.uiMessages.push({ role: "sys", text: "Remixed from shared community link! Ask the AI to add new features." });
+    persistAll();
+  } else {
+    activeId = proj.id;
+    persistAll();
+  }
+  switchView("studio");
+  renderActiveProject();
+});
+
+// Init
+(async function init() {
+  loadConfig();
+  try {
+    projects = JSON.parse(localStorage.getItem(STORAGE_PROJECTS) || "[]");
+    activeId = localStorage.getItem(STORAGE_ACTIVE);
+  } catch (e) {
+    projects = [];
+  }
+
+  if (!Array.isArray(projects) || projects.length === 0) {
+    createProject("Untitled Game");
+  } else {
+    if (!projects.some(p => p.id === activeId)) activeId = projects[0].id;
+    renderProjectList();
+    renderActiveProject();
+  }
+
+  await checkSharedHashOnLoad();
+})();
+</script>
+</body>
+</html>
