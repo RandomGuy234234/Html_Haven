@@ -1055,8 +1055,16 @@ function buildCascadeRoutes() {
   rawKeys.forEach((key, idx) => {
     const label = `Key #${idx + 1}`;
     if (key.startsWith("AQ.") || key.startsWith("AIza")) {
-      routes.push({ provider: "gemini", label: `${label} (Gemini 3.5 Flash-Lite)`, model: "gemini-3.5-flash-lite", key });
+      routes.push({ provider: "gemini", label: `${label} (Gemini 4 Hydrogen)`, model: "gemini-4-hydrogen", key });
+      routes.push({ provider: "gemini", label: `${label} (Gemini 3.8 Flash)`, model: "gemini-3.8-flash", key });
+      routes.push({ provider: "gemini", label: `${label} (Gemini 3.7 Flash)`, model: "gemini-3.7-flash", key });
+      routes.push({ provider: "gemini", label: `${label} (Gemini 3.6 Flash)`, model: "gemini-3.6-flash", key });
       routes.push({ provider: "gemini", label: `${label} (Gemini 3.5 Flash)`, model: "gemini-3.5-flash", key });
+      routes.push({ provider: "gemini", label: `${label} (Gemini 3 Flash Preview)`, model: "gemini-3-flash-preview", key });
+      routes.push({ provider: "gemini", label: `${label} (Gemini 3.5 Flash-Lite)`, model: "gemini-3.5-flash-lite", key });
+      routes.push({ provider: "gemini", label: `${label} (Gemini 3.1 Flash-Lite)`, model: "gemini-3.1-flash-lite-preview", key });
+      routes.push({ provider: "gemini", label: `${label} (Gemma 4 31B)`, model: "gemma-4-31b-it", key });
+      routes.push({ provider: "gemini", label: `${label} (Gemma 4 26B)`, model: "gemma-4-26b-a4b-it", key });
       routes.push({ provider: "gemini", label: `${label} (Gemma 3 27B)`, model: "gemma-3-27b-it", key });
     } else if (key.startsWith("gsk_")) {
       routes.push({ provider: "openai", label: `${label} (Groq Llama 3.3 70B)`, endpoint: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile", key });
