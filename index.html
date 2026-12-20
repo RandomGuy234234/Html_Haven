@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HTML Haven — Browser Game Studio & GameHub</title>
+<title>HTML Haven - Game & 3D Model Studio</title>
 <style>
   :root {
     --bg: #0f1115;
@@ -15,6 +15,7 @@
     --accent: #3b82f6;
     --accent-hover: #2563eb;
     --gold: #f59e0b;
+    --purple: #8b5cf6;
     --user-msg: #1e293b;
     --ai-msg: #1b1f27;
     --ok: #22c55e;
@@ -59,27 +60,20 @@
   button:hover { background: #2c3342; }
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   button.primary:hover { background: var(--accent-hover); }
+  button.purple { background: rgba(139, 92, 246, 0.18); border-color: rgba(139, 92, 246, 0.5); color: #ddd6fe; }
+  button.purple:hover { background: rgba(139, 92, 246, 0.3); }
   button.gold { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
   button.gold:hover { background: rgba(245, 158, 11, 0.25); }
   button.danger:hover { background: #7f1d1d; border-color: #991b1b; }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
   .spacer { flex: 1; }
-  #save-badge {
-    font-size: 11px;
-    color: var(--ok);
-    opacity: 0.9;
-  }
+  #save-badge { font-size: 11px; color: var(--ok); opacity: 0.9; }
 
-  main {
-    flex: 1;
-    display: flex;
-    overflow: hidden;
-  }
+  main { flex: 1; display: flex; overflow: hidden; }
 
-  /* Vertical Project List Sidebar */
   #project-sidebar {
-    width: 235px;
-    min-width: 200px;
+    width: 245px;
+    min-width: 210px;
     background: var(--sidebar);
     border-right: 1px solid var(--border);
     display: flex;
@@ -88,14 +82,14 @@
   .nav-tabs {
     display: flex;
     padding: 6px;
-    gap: 5px;
+    gap: 4px;
     border-bottom: 1px solid var(--border);
     background: #0e1016;
   }
   .nav-tab {
     flex: 1;
-    padding: 6px 6px;
-    font-size: 11.5px;
+    padding: 6px 4px;
+    font-size: 11px;
     font-weight: 600;
     text-align: center;
     background: transparent;
@@ -135,10 +129,7 @@
     transition: border-color 0.15s, background 0.15s;
   }
   .proj-item:hover { background: #1c212b; }
-  .proj-item.active {
-    border-color: var(--accent);
-    background: #192233;
-  }
+  .proj-item.active { border-color: var(--accent); background: #192233; }
   .proj-row {
     display: flex;
     justify-content: space-between;
@@ -163,35 +154,33 @@
     border-radius: 4px;
     flex-shrink: 0;
   }
-  .proj-btns {
-    display: flex;
-    gap: 4px;
-  }
-  .proj-btns button {
-    padding: 2px 5px;
-    font-size: 10.5px;
-    border-radius: 4px;
-  }
+  .proj-btns { display: flex; gap: 4px; }
+  .proj-btns button { padding: 2px 5px; font-size: 10.5px; border-radius: 4px; }
   .ready-toggle.is-ready {
     background: rgba(245, 158, 11, 0.2);
     border-color: var(--gold);
     color: #fcd34d;
   }
 
-  /* Studio Container */
-  #studio-container {
-    flex: 1;
-    display: flex;
-    overflow: hidden;
-  }
+  #studio-container { flex: 1; display: flex; overflow: hidden; }
   #chat-pane {
-    width: 36%;
-    min-width: 300px;
-    max-width: 540px;
+    width: 37%;
+    min-width: 310px;
+    max-width: 550px;
     display: flex;
     flex-direction: column;
     border-right: 1px solid var(--border);
     background: var(--panel);
+  }
+  #mode-banner {
+    padding: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    background: #121620;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
   #messages {
     flex: 1;
@@ -224,6 +213,35 @@
     font-size: 11px;
   }
 
+  #asset-bar {
+    padding: 7px 10px;
+    border-top: 1px solid var(--border);
+    background: #12151d;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .asset-bar-row { display: flex; gap: 6px; align-items: center; }
+  #attached-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .asset-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(139, 92, 246, 0.2);
+    border: 1px solid rgba(139, 92, 246, 0.5);
+    color: #ede9fe;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 12px;
+  }
+  .asset-chip button {
+    background: transparent;
+    border: none;
+    color: #fca5a5;
+    padding: 0 2px;
+    font-size: 12px;
+  }
+
   #input-area {
     padding: 10px;
     border-top: 1px solid var(--border);
@@ -233,7 +251,7 @@
   }
   textarea#prompt {
     width: 100%;
-    height: 76px;
+    height: 74px;
     resize: none;
     background: var(--bg);
     color: var(--text);
@@ -244,19 +262,10 @@
     font-size: 13px;
     outline: none;
   }
-  .input-actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+  .input-actions { display: flex; justify-content: space-between; align-items: center; }
   .hint { font-size: 11px; color: var(--muted); }
 
-  #artifact-pane {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    background: #090a0d;
-  }
+  #artifact-pane { flex: 1; display: flex; flex-direction: column; background: #090a0d; }
   #artifact-toolbar {
     background: var(--panel);
     border-bottom: 1px solid var(--border);
@@ -264,21 +273,12 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     font-size: 12px;
   }
   #version-label { color: var(--muted); font-family: monospace; }
-  #preview-container {
-    flex: 1;
-    position: relative;
-    display: flex;
-  }
-  iframe {
-    width: 100%;
-    height: 100%;
-    border: none;
-    background: #000;
-  }
+  #preview-container { flex: 1; position: relative; display: flex; }
+  iframe { width: 100%; height: 100%; border: none; background: #18181b; }
   #code-view {
     display: none;
     width: 100%;
@@ -293,7 +293,6 @@
     overflow: auto;
   }
 
-  /* Ready to Play (GameHub) Tab */
   #ready-tab-container {
     display: none;
     flex: 1;
@@ -301,11 +300,7 @@
     background: var(--bg);
     overflow: hidden;
   }
-  #ready-grid-wrap {
-    flex: 1;
-    overflow-y: auto;
-    padding: 20px;
-  }
+  #ready-grid-wrap { flex: 1; overflow-y: auto; padding: 20px; }
   .ready-header {
     margin-bottom: 16px;
     padding-bottom: 10px;
@@ -320,7 +315,7 @@
   .ready-header p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
   #ready-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 14px;
   }
   .ready-card {
@@ -346,13 +341,7 @@
     border-radius: 10px;
   }
 
-  /* Full-Pane Ready Player */
-  #ready-player {
-    display: none;
-    flex: 1;
-    flex-direction: column;
-    background: #000;
-  }
+  #ready-player { display: none; flex: 1; flex-direction: column; background: #18181b; }
   #ready-player-bar {
     background: var(--panel);
     border-bottom: 1px solid var(--border);
@@ -362,64 +351,81 @@
     gap: 8px;
   }
   #ready-player-title { font-weight: 700; font-size: 13.5px; color: #fff; }
-  #ready-iframe { flex: 1; width: 100%; border: none; background: #000; }
+  #ready-iframe { flex: 1; width: 100%; border: none; background: #18181b; }
 </style>
 </head>
 <body>
 
 <header>
   <strong>HTML Haven</strong>
-  <input id="apikeys" type="password" size="42" placeholder="Paste 1+ API keys separated by commas (AQ..., AIza..., gsk_..., sk-or-...)" />
+  <input id="apikeys" type="password" size="38" placeholder="Paste 1+ API keys separated by commas (AQ..., AIza..., gsk_..., sk-or-...)" />
   <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;">
     <input id="use-ollama" type="checkbox" /> + Local Ollama
   </label>
   <input id="ollama-model" type="text" size="14" value="qwen2.5-coder:7b" title="Local Ollama model fallback" />
   <button id="save-cfg" class="primary">Save Keys</button>
+  <button id="load-id-btn" class="gold" title="Enter a 10-minute HV-... Game ID to load">Load Game ID</button>
   <span id="route-summary" class="hint"></span>
   <div class="spacer"></div>
-  <span id="save-badge">✓ Auto-saved</span>
+  <span id="save-badge">Auto-saved</span>
 </header>
 
 <main>
-  <!-- Vertical Project Sidebar -->
   <aside id="project-sidebar">
     <div class="nav-tabs">
-      <button id="nav-studio" class="nav-tab active">Studio</button>
-      <button id="nav-ready" class="nav-tab">Ready to Play (<span id="ready-count">0</span>)</button>
+      <button id="nav-games" class="nav-tab active">Games</button>
+      <button id="nav-models" class="nav-tab">3D Models</button>
+      <button id="nav-dioramas" class="nav-tab">Dioramas</button>
+      <button id="nav-ready" class="nav-tab">Saved (<span id="ready-count">0</span>)</button>
     </div>
     <div class="sidebar-top">
-      <span>Projects</span>
+      <span id="sidebar-list-label">Game Projects</span>
       <button id="new-proj" class="primary" style="padding:2px 7px;font-size:11px;">+ New</button>
     </div>
     <div id="project-list"></div>
   </aside>
 
-  <!-- Studio View -->
   <div id="studio-container">
     <section id="chat-pane">
+      <div id="mode-banner">
+        <span id="mode-title">Game Studio Mode</span>
+        <span id="mode-sub" class="hint">Full HTML5 / Three.js Games</span>
+      </div>
       <div id="messages"></div>
+
+      <div id="asset-bar">
+        <div class="asset-bar-row" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <select id="model-picker" style="flex:1 1 180px;min-width:0;">
+            <option value="">-- Select Saved 3D Model --</option>
+          </select>
+          <button id="attach-model-btn" class="purple">+ Attach</button><button id="insert-model-btn" class="primary" style="display:none;background:#10b981;border-color:#059669;">+ Insert Into Scene</button>
+        </div>
+        <div id="attached-chips"></div>
+      </div>
+
       <div id="input-area">
-        <textarea id="prompt" placeholder="Describe your game or ask for changes (e.g., 'Make a 3D lava parkour game' or 'Add 2-player PeerJS room-code multiplayer')..."></textarea>
+        <textarea id="prompt" placeholder="Describe a game or ask for edits..."></textarea>
         <div class="input-actions">
-          <span class="hint">Enter to send • Shift+Enter for newline</span>
-          <button id="send-btn" class="primary">Build / Update</button>
+          <span class="hint">Enter to send | Shift+Enter for newline</span>
+          <button id="send-btn" class="primary">Generate / Edit</button>
         </div>
       </div>
     </section>
 
     <section id="artifact-pane">
       <div id="artifact-toolbar">
-        <button id="prev-ver" disabled>◀ Prev</button>
+        <button id="prev-ver" disabled>&lt; Prev</button>
         <span id="version-label">v0 / v0</span>
-        <button id="next-ver" disabled>Next ▶</button>
-        <button id="toolbar-ready" class="gold" disabled>☆ Mark Ready</button>
+        <button id="next-ver" disabled>Next &gt;</button>
+        <button id="toolbar-ready" class="gold" disabled>Save</button>
         <div class="spacer"></div>
         <button id="toggle-code">View Code</button>
         <button id="reload-game">Restart</button>
         <button id="fullscreen-game">Fullscreen</button>
-        <button id="publish-hub" class="gold" title="Copy #game= link & open GitHub Discussions">Publish to GameHub</button>
-        <button id="share-link" title="Copy compressed #game= URL">Share Link</button>
-        <button id="export-html" class="primary">Export .html</button>
+        <button id="publish-hub" class="gold" title="Generate 10-min Game ID & open GitHub Discussions">Publish</button>
+        <button id="export-stl" class="primary" style="display:none;" title="Download binary .STL for 3D printing">Export .STL</button>
+        <button id="export-glb" class="primary" style="display:none;" title="Download binary .GLB with materials">Export .GLB</button>
+        <button id="export-html" title="Download standalone HTML file">Export .html</button>
       </div>
       <div id="preview-container">
         <iframe id="sandbox" sandbox="allow-scripts allow-pointer-lock allow-same-origin"></iframe>
@@ -428,13 +434,12 @@
     </section>
   </div>
 
-  <!-- Ready to Play (GameHub) Tab -->
   <div id="ready-tab-container">
     <div id="ready-grid-wrap">
       <div class="ready-header">
         <div>
-          <h2>Ready to Play — GameHub</h2>
-          <p>Games marked "Ready" in your project list appear here. Publish them to GitHub Discussions so others can play & remix!</p>
+          <h2>Saved Hub - Games & 3D Models</h2>
+          <p>Marked Games and 3D Models appear here. Saved 3D Models can also be attached into any game in Game Studio!</p>
         </div>
         <button id="open-discussions-btn" class="primary">Open GitHub Discussions</button>
       </div>
@@ -443,14 +448,15 @@
 
     <div id="ready-player">
       <div id="ready-player-bar">
-        <button id="ready-back">← Back to Ready Games</button>
-        <span id="ready-player-title">Game</span>
+        <button id="ready-back">&lt;- Back to Saved Hub</button>
+        <span id="ready-player-title">Project</span>
         <div class="spacer"></div>
         <button id="ready-remix" class="primary">Remix in Studio</button>
         <button id="ready-restart">Restart</button>
         <button id="ready-fullscreen">Fullscreen</button>
-        <button id="ready-publish" class="gold">Publish to GameHub</button>
-        <button id="ready-share">Share Link</button>
+        <button id="ready-stl" class="primary" style="display:none;">Export .STL</button>
+        <button id="ready-glb" class="primary" style="display:none;">Export .GLB</button>
+        <button id="ready-publish" class="gold">Publish</button>
       </div>
       <iframe id="ready-iframe" sandbox="allow-scripts allow-pointer-lock allow-same-origin"></iframe>
     </div>
@@ -458,25 +464,253 @@
 </main>
 
 <script>
-// Replace YOUR_USERNAME with your GitHub username so Publish opens your repo's Discussions page directly
-const GITHUB_DISCUSSIONS_URL = "https://github.com/YOUR_USERNAME/html-haven/discussions";
+const GITHUB_DISCUSSIONS_URL = "https://github.com/RandomGuy234234/Html_Haven/discussions/2";
+const SHARE_TTL_MS = 10 * 60 * 1000;
 
-const SYSTEM_PROMPT = `You are an expert HTML5 game developer for HTML Haven.
+const GAME_SYSTEM_PROMPT = `You are an expert HTML5 & Three.js game developer building complete, self-contained single-file browser games for HTML Haven.
 CRITICAL RULES:
-1. Always output a COMPLETE, self-contained, single-file HTML5 document inside a \`\`\`html code block.
-2. Put all CSS inside <style> and all JavaScript inside <script>. Never use external images, audio files, or third-party CDNs EXCEPT PeerJS (https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js) when the user asks for online multiplayer.
-3. For graphics and audio, use HTML5 <canvas>, Three.js/WebGL procedural geometry if 3D, and Web Audio API for sound effects.
-4. Never omit code with placeholders like "// rest of code here". Output the entire playable file every time.
-5. Make the canvas responsive to window size, include a clean Start / Game Over overlay with score tracking, and call e.preventDefault() on Arrow keys and Spacebar so the page never scrolls.
-6. Keep explanations outside the code block brief (1-2 sentences).`;
+1. Always output the ENTIRE, complete, working HTML document inside a single \`\`\`html code block. Never omit code with placeholders like "// rest of code unchanged".
+2. Include all CSS inside <style> and all JavaScript inside <script> within that single HTML file.
+3. Make the game immediately playable in the browser with clear on-screen instructions, score/HUD, and a restart option on Game Over.
+4. If the user provides custom 3D model helper functions (like createAsset_ModelName(THREE)), you MUST include those exact helper functions verbatim in your <script type="module"> and call them to spawn those 3D models into the game scene.
+5. Keep explanations outside the code block brief (1-3 sentences).`;
 
-const STORAGE_PROJECTS = "gamestudio_projects_v2";
-const STORAGE_ACTIVE = "gamestudio_active_id_v2";
+function wrapInDioramaViewer(dioramaCode, assetDefs) {
+  const assetBlocks = (assetDefs || []).map(a => a.code).join("\n\n");
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0f17; font-family: system-ui, sans-serif; color: #e2e8f0; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #hud { position: fixed; top: 10px; left: 10px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 10; }
+  #hud button { background: rgba(15,23,42,0.82); color: #f8fafc; border: 1px solid rgba(148,163,184,0.35); border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  #hud button:hover { background: rgba(30,41,59,0.95); }
+  #hud button.active { background: #2563eb; border-color: #60a5fa; }
+  #hint { position: fixed; bottom: 10px; left: 12px; font-size: 11.5px; color: #94a3b8; background: rgba(15,23,42,0.72); padding: 4px 9px; border-radius: 5px; pointer-events: none; }
+  #err { position: fixed; inset: 20px; background: rgba(127,29,29,0.94); color: #fecaca; padding: 16px; border-radius: 8px; font-family: monospace; font-size: 13px; white-space: pre-wrap; display: none; z-index: 20; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+<\/script>
+</head>
+<body>
+<div id="hud">
+  <button id="btn-mode" class="active">Mode: 360 Orbit [V]</button>
+  <button id="btn-spin">Turntable: Off</button>
+  <button id="btn-reset">Reset Camera</button>
+  <button id="btn-rec">Record 8s .WebM</button>
+</div>
+<div id="hint">Orbit: Left-Drag Rotate | Scroll Zoom | Right-Drag Pan | Press [V] for Walk-Inside Free-Look</div>
+<div id="err"></div>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { STLExporter } from "three/addons/exporters/STLExporter.js";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+
+const errBox = document.getElementById("err");
+function showErr(e) { errBox.style.display = "block"; errBox.textContent = "Diorama Script Error: " + (e && e.message ? e.message : e); }
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0f17);
+scene.fog = new THREE.FogExp2(0x0b0f17, 0.018);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 500);
+camera.position.set(10, 7, 10);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0, 1.5, 0);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+const dir = new THREE.DirectionalLight(0xffffff, 1.3);
+dir.position.set(12, 20, 10);
+dir.castShadow = true;
+scene.add(dir);
+const rim = new THREE.DirectionalLight(0x60a5fa, 0.5);
+rim.position.set(-10, 8, -12);
+scene.add(rim);
+
+${assetBlocks}
+
+${dioramaCode}
+
+let diorama = { group: new THREE.Group(), update: null };
+try {
+  const res = buildDiorama(THREE);
+  if (res && res.group) {
+    diorama = res;
+  } else if (res && res.isObject3D) {
+    diorama.group = res;
+  }
+  scene.add(diorama.group);
+} catch (e) {
+  showErr(e);
+}
+
+let walkMode = false;
+let autoSpin = false;
+let yaw = 0, pitch = 0, draggingLook = false, lastX = 0, lastY = 0;
+const keys = {};
+
+const btnMode = document.getElementById("btn-mode");
+const btnSpin = document.getElementById("btn-spin");
+const hint = document.getElementById("hint");
+
+function setWalkMode(on) {
+  walkMode = on;
+  controls.enabled = !walkMode;
+  btnMode.textContent = walkMode ? "Mode: Walk-Inside [V]" : "Mode: 360 Orbit [V]";
+  btnMode.classList.toggle("active", walkMode);
+  if (walkMode) {
+    camera.position.set(0, 1.7, 5);
+    yaw = 0; pitch = 0;
+    hint.textContent = "Walk-Inside: WASD Move | Space/Shift Up/Down | Drag Mouse or Q/E Look | [V] Orbit Mode";
+  } else {
+    controls.target.set(0, 1.5, 0);
+    hint.textContent = "Orbit: Left-Drag Rotate | Scroll Zoom | Right-Drag Pan | Press [V] for Walk-Inside Free-Look";
+  }
+}
+
+btnMode.onclick = () => setWalkMode(!walkMode);
+btnSpin.onclick = () => {
+  autoSpin = !autoSpin;
+  controls.autoRotate = autoSpin;
+  btnSpin.textContent = autoSpin ? "Turntable: On" : "Turntable: Off";
+  btnSpin.classList.toggle("active", autoSpin);
+};
+document.getElementById("btn-reset").onclick = () => {
+  setWalkMode(false);
+  camera.position.set(10, 7, 10);
+  controls.target.set(0, 1.5, 0);
+};
+
+window.addEventListener("keydown", e => {
+  keys[e.code] = true;
+  if (e.code === "KeyV") setWalkMode(!walkMode);
+});
+window.addEventListener("keyup", e => { keys[e.code] = false; });
+renderer.domElement.addEventListener("mousedown", e => { if (walkMode) { draggingLook = true; lastX = e.clientX; lastY = e.clientY; } });
+window.addEventListener("mouseup", () => { draggingLook = false; });
+window.addEventListener("mousemove", e => {
+  if (!walkMode || !draggingLook) return;
+  yaw -= (e.clientX - lastX) * 0.004;
+  pitch = Math.max(-1.4, Math.min(1.4, pitch - (e.clientY - lastY) * 0.004));
+  lastX = e.clientX; lastY = e.clientY;
+});
+
+document.getElementById("btn-rec").onclick = () => {
+  const btn = document.getElementById("btn-rec");
+  if (btn.disabled) return;
+  btn.disabled = true;
+  btn.textContent = "Recording 8s...";
+  const stream = renderer.domElement.captureStream(60);
+  const rec = new MediaRecorder(stream, { mimeType: "video/webm" });
+  const chunks = [];
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    const url = URL.createObjectURL(new Blob(chunks, { type: "video/webm" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "diorama-loop.webm"; a.click();
+    btn.disabled = false; btn.textContent = "Record 8s .WebM";
+  };
+  rec.start();
+  setTimeout(() => rec.stop(), 8000);
+};
+
+window.addEventListener("message", e => {
+  if (!e.data || !diorama.group) return;
+  if (e.data.type === "export-stl") {
+    const exp = new STLExporter();
+    const res = exp.parse(diorama.group, { binary: true });
+    window.parent.postMessage({ type: "stl-data", buffer: res.buffer }, "*", [res.buffer]);
+  } else if (e.data.type === "export-glb") {
+    const exp = new GLTFExporter();
+    exp.parse(diorama.group, glb => {
+      window.parent.postMessage({ type: "glb-data", buffer: glb }, "*", [glb]);
+    }, err => showErr(err), { binary: true });
+  }
+});
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+  const t = clock.elapsedTime;
+  if (typeof diorama.update === "function") {
+    try { diorama.update(t, dt); } catch (e) { showErr(e); diorama.update = null; }
+  }
+  if (walkMode) {
+    if (keys["KeyQ"]) yaw += 1.6 * dt;
+    if (keys["KeyE"]) yaw -= 1.6 * dt;
+    const euler = new THREE.Euler(pitch, yaw, 0, "YXZ");
+    camera.quaternion.setFromEuler(euler);
+    const forward = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(0, yaw, 0));
+    const right = new THREE.Vector3(1, 0, 0).applyEuler(new THREE.Euler(0, yaw, 0));
+    const spd = 6 * dt;
+    if (keys["KeyW"] || keys["ArrowUp"]) camera.position.addScaledVector(forward, spd);
+    if (keys["KeyS"] || keys["ArrowDown"]) camera.position.addScaledVector(forward, -spd);
+    if (keys["KeyD"] || keys["ArrowRight"]) camera.position.addScaledVector(right, spd);
+    if (keys["KeyA"] || keys["ArrowLeft"]) camera.position.addScaledVector(right, -spd);
+    if (keys["Space"]) camera.position.y += spd;
+    if (keys["ShiftLeft"] || keys["ShiftRight"]) camera.position.y -= spd;
+  } else {
+    controls.update();
+  }
+  renderer.render(scene, camera);
+}
+animate();
+<\/script>
+</body>
+</html>`;
+}
+const DIORAMA_SYSTEM_PROMPT = `You are an expert Three.js 3D Animated Diorama Artist.
+Output ONLY a single JavaScript function named buildDiorama(THREE) inside a \`\`\`javascript code block.
+Do NOT output HTML tags, imports, scene setup, camera, renderer, OrbitControls, or requestAnimationFrame.
+Rules:
+1. Build everything inside const group = new THREE.Group(); and end with return { group, update };
+2. Create a clean cutaway diorama base/plinth (such as a circular island, floating rock slab, ocean wave block, or architectural floor) centered at (0, 0, 0) resting on y = 0.
+3. If any createAsset_<Name>(THREE) helper functions are provided in the prompt, call them to place those saved 3D models into the diorama at appropriate positions, rotations, and scales!
+4. Define function update(t, dt) { ... } inside buildDiorama(THREE) to animate elements smoothly over time (rotating rotors/wheels, bobbing water/ships, floating particles, flickering lights, swaying trees, or orbiting aircraft).
+5. Use only standard Three.js geometries and MeshStandardMaterial / MeshBasicMaterial / PointsMaterial. Ensure every variable is defined and never pass null/undefined into Object.assign.`;
+
+const MODEL_SYSTEM_PROMPT = `You are an expert Three.js 3D modeling assistant for HTML Haven 3D.
+CRITICAL RULES:
+1. Always output ONLY raw JavaScript code inside a \`\`\`javascript code block defining a single function named buildModel(THREE) that returns a THREE.Group.
+2. Do NOT output <!DOCTYPE html>, <html>, <script>, scene, camera, renderer, lights, or OrbitControls. Those are already handled by the viewer.
+3. Build detailed, recognizable 3D geometry using THREE primitives (BoxGeometry, SphereGeometry, CylinderGeometry, ConeGeometry, TorusGeometry, ExtrudeGeometry, LatheGeometry, RingGeometry) and THREE.MeshStandardMaterial with realistic colors, roughness, and metalness.
+4. Combine all meshes into a single const group = new THREE.Group(); and return group; at the end.
+5. Center the model horizontally at (x=0, z=0), rest the bottom of the model cleanly on y = 0, and scale it to fit inside a 4x4x4 unit box.
+6. Ensure all parts physically intersect or overlap with adjacent parts so the model exports cleanly as a 3D-printable .STL without floating geometry.
+7. Name key sub-groups/meshes descriptively (e.g. body.name = "body";) so they can be animated or rigged later.
+8. Never omit code with placeholders. Output the complete buildModel(THREE) function every time.`;
+
+const STORAGE_PROJECTS = "haven_unified_projects_v1";
+const STORAGE_ACTIVE = "haven_unified_active_id_v1";
 const STORAGE_CFG = "gamestudio_cascade_cfg_v2";
 
 let projects = [];
 let activeId = null;
-let currentView = "studio";
+let currentTab = "games";
 let activeReadyPlayer = null;
 let showingCode = false;
 let rrOffset = 0;
@@ -486,28 +720,25 @@ const els = {
   useOllama: document.getElementById("use-ollama"),
   ollamaModel: document.getElementById("ollama-model"),
   saveCfg: document.getElementById("save-cfg"),
+  loadIdBtn: document.getElementById("load-id-btn"),
   routeSummary: document.getElementById("route-summary"),
   saveBadge: document.getElementById("save-badge"),
-  navStudio: document.getElementById("nav-studio"),
+  navGames: document.getElementById("nav-games"),
+  navModels: document.getElementById("nav-models"),
+  navDioramas: document.getElementById("nav-dioramas"),
   navReady: document.getElementById("nav-ready"),
   readyCount: document.getElementById("ready-count"),
+  sidebarListLabel: document.getElementById("sidebar-list-label"),
   projectList: document.getElementById("project-list"),
   newProj: document.getElementById("new-proj"),
   studioContainer: document.getElementById("studio-container"),
-  readyTabContainer: document.getElementById("ready-tab-container"),
-  readyGridWrap: document.getElementById("ready-grid-wrap"),
-  readyGrid: document.getElementById("ready-grid"),
-  openDiscussionsBtn: document.getElementById("open-discussions-btn"),
-  readyPlayer: document.getElementById("ready-player"),
-  readyBack: document.getElementById("ready-back"),
-  readyPlayerTitle: document.getElementById("ready-player-title"),
-  readyRemix: document.getElementById("ready-remix"),
-  readyRestart: document.getElementById("ready-restart"),
-  readyFullscreen: document.getElementById("ready-fullscreen"),
-  readyPublish: document.getElementById("ready-publish"),
-  readyShare: document.getElementById("ready-share"),
-  readyIframe: document.getElementById("ready-iframe"),
+  modeTitle: document.getElementById("mode-title"),
+  modeSub: document.getElementById("mode-sub"),
   messages: document.getElementById("messages"),
+  assetBar: document.getElementById("asset-bar"),
+  modelPicker: document.getElementById("model-picker"),
+  attachModelBtn: document.getElementById("attach-model-btn"),
+  attachedChips: document.getElementById("attached-chips"),
   prompt: document.getElementById("prompt"),
   sendBtn: document.getElementById("send-btn"),
   sandbox: document.getElementById("sandbox"),
@@ -520,11 +751,179 @@ const els = {
   reloadGame: document.getElementById("reload-game"),
   fullscreenGame: document.getElementById("fullscreen-game"),
   publishHub: document.getElementById("publish-hub"),
-  shareLink: document.getElementById("share-link"),
-  exportHtml: document.getElementById("export-html")
+  exportStl: document.getElementById("export-stl"),
+  exportGlb: document.getElementById("export-glb"),
+  exportHtml: document.getElementById("export-html"),
+  readyTabContainer: document.getElementById("ready-tab-container"),
+  readyGridWrap: document.getElementById("ready-grid-wrap"),
+  readyGrid: document.getElementById("ready-grid"),
+  openDiscussionsBtn: document.getElementById("open-discussions-btn"),
+  readyPlayer: document.getElementById("ready-player"),
+  readyBack: document.getElementById("ready-back"),
+  readyPlayerTitle: document.getElementById("ready-player-title"),
+  readyRemix: document.getElementById("ready-remix"),
+  readyRestart: document.getElementById("ready-restart"),
+  readyFullscreen: document.getElementById("ready-fullscreen"),
+  readyStl: document.getElementById("ready-stl"),
+  readyGlb: document.getElementById("ready-glb"),
+  readyPublish: document.getElementById("ready-publish"),
+  readyIframe: document.getElementById("ready-iframe")
 };
 
-/* --- Compressed #game= Share Links & GitHub Discussions Publish --- */
+function wrapInThreeViewer(buildModelJs, modelName = "model") {
+  const safeFileName = (modelName || "model").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "model";
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>${safeFileName} - 3D Viewer</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #18181b; font-family: sans-serif; }
+  canvas { display: block; }
+  #hud {
+    position: fixed; bottom: 10px; left: 12px; color: #a1a1aa; font-size: 11px;
+    background: rgba(24,24,27,0.75); padding: 5px 9px; border-radius: 5px;
+    border: 1px solid #27272a; pointer-events: none;
+  }
+  #err-box {
+    display: none; position: fixed; top: 12px; left: 12px; right: 12px;
+    background: #450a0a; color: #fecaca; border: 1px solid #991b1b;
+    padding: 10px; border-radius: 6px; font-family: monospace; font-size: 12px; white-space: pre-wrap;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+  }
+}
+<\/script>
+</head>
+<body>
+<div id="hud">Left-drag: Rotate | Right-drag: Pan | Scroll: Zoom</div>
+<div id="err-box"></div>
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+  import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x18181b);
+
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.05, 200);
+  camera.position.set(4.5, 3.5, 5.5);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.shadowMap.enabled = true;
+  document.body.appendChild(renderer.domElement);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.target.set(0, 1.2, 0);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.6);
+  dirLight.position.set(6, 10, 7);
+  dirLight.castShadow = true;
+  scene.add(dirLight);
+
+  const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.5);
+  fillLight.position.set(-6, 4, -5);
+  scene.add(fillLight);
+
+  scene.add(new THREE.GridHelper(10, 10, 0x3f3f46, 0x27272a));
+
+  /* --- BEGIN AI MODEL CODE --- */
+${buildModelJs}
+  /* --- END AI MODEL CODE --- */
+
+  let exportTarget = new THREE.Group();
+  try {
+    const built = buildModel(THREE);
+    if (built) {
+      exportTarget = built;
+      scene.add(exportTarget);
+      const box = new THREE.Box3().setFromObject(exportTarget);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      document.getElementById('hud').textContent =
+        \`Left-drag: Rotate | Right-drag: Pan | Scroll: Zoom | Bounds: \${size.x.toFixed(2)} x \${size.y.toFixed(2)} x \${size.z.toFixed(2)} units\`;
+    }
+  } catch (err) {
+    const box = document.getElementById('err-box');
+    box.style.display = 'block';
+    box.textContent = 'Model Script Error: ' + err.message;
+  }
+
+  window.downloadSTL = function(filename = '${safeFileName}.stl') {
+    const exporter = new STLExporter();
+    const stlBuffer = exporter.parse(exportTarget, { binary: true });
+    const blob = new Blob([stlBuffer], { type: 'application/octet-stream' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+
+  window.downloadGLB = function(filename = '${safeFileName}.glb') {
+    const exporter = new GLTFExporter();
+    exporter.parse(
+      exportTarget,
+      (glbBuffer) => {
+        const blob = new Blob([glbBuffer], { type: 'model/gltf-binary' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(link.href);
+      },
+      (err) => alert('GLB Export Error: ' + err.message),
+      { binary: true }
+    );
+  };
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+<\/script>
+</body>
+</html>`;
+}
+
+function extractBuildModelJs(fullHtml) {
+  const markerMatch = fullHtml.match(/\/\* --- BEGIN AI MODEL CODE --- \*\/\s*([\s\S]*?)\s*\/\* --- END AI MODEL CODE --- \*\//);
+  if (markerMatch) return markerMatch[1].trim();
+  return fullHtml;
+}
+
+function sanitizeAssetFnName(name) {
+  const clean = (name || "Model").replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  return "createAsset_" + (clean || "CustomModel");
+}
+
+function getNamedModelHelperCode(modelProj) {
+  if (!modelProj || modelProj.currentVer < 0 || !modelProj.versions[modelProj.currentVer]) return null;
+  const rawJs = extractBuildModelJs(modelProj.versions[modelProj.currentVer]);
+  const fnName = sanitizeAssetFnName(modelProj.name);
+  const renamedJs = rawJs.replace(/function\s+buildModel\s*\(\s*THREE\s*\)/, `function ${fnName}(THREE)`);
+  return { fnName, code: renamedJs };
+}
+
+/* --- Compression & 10-Minute Expiring HV-... Game IDs --- */
 async function compressString(str) {
   if (typeof CompressionStream === "undefined") {
     return "raw_" + btoa(unescape(encodeURIComponent(str)));
@@ -549,71 +948,100 @@ async function decompressString(encoded) {
   return await new Response(stream).text();
 }
 
-async function generateShareUrl(proj) {
-  const payload = JSON.stringify({
-    n: proj.name,
-    h: proj.versions[proj.currentVer]
-  });
-  const packed = await compressString(payload);
-  const base = window.location.href.split("#")[0];
-  return `${base}#game=${packed}`;
-}
-
-async function copyShareUrl(proj) {
-  if (!proj || proj.currentVer < 0 || !proj.versions[proj.currentVer]) return;
+async function copyTextSafe(text) {
   try {
-    const url = await generateShareUrl(proj);
-    await navigator.clipboard.writeText(url);
-    alert(`Share link copied! (${url.length.toLocaleString()} chars)\n\nPaste it into GitHub Discussions or comments so anyone can play immediately.`);
-  } catch (err) {
-    alert("Could not copy share link: " + err.message);
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
   }
 }
 
 async function publishToGameHub(proj) {
-  if (!proj || proj.currentVer < 0 || !proj.versions[proj.currentVer]) return;
+  if (!proj || proj.currentVer < 0 || !proj.versions[proj.currentVer]) {
+    alert("Generate v1 of a game or 3D model first before publishing!");
+    return;
+  }
+
+  const expiresAt = Date.now() + SHARE_TTL_MS;
+  const payload = JSON.stringify({
+    n: proj.name,
+    t: proj.type || "game",
+    exp: expiresAt,
+    h: proj.versions[proj.currentVer]
+  });
+  const packed = await compressString(payload);
+  const kind = proj.type === "model" ? "3D Model" : "3D Game";
+
   try {
-    const url = await generateShareUrl(proj);
-    const postText = `### 🕹️ ${proj.name}\n\n**[▶ Play ${proj.name} in HTML Haven](${url})**\n\n*(Click the link above to play immediately or remix it in Studio!)*`;
-    await navigator.clipboard.writeText(postText);
-    const openNow = confirm(
-      `Game post copied to your clipboard!\n\nClick OK to open GitHub Discussions so you can paste and publish "${proj.name}" in the GameHub category.`
-    );
-    if (openNow && !GITHUB_DISCUSSIONS_URL.includes("YOUR_USERNAME")) {
-      window.open(GITHUB_DISCUSSIONS_URL, "_blank", "noopener");
-    } else if (openNow) {
-      alert("Tip: Update GITHUB_DISCUSSIONS_URL in index.html with your GitHub username so OK opens your Discussions tab automatically!");
-    }
+    const res = await fetch("https://bytebin.lucko.me/post", {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: packed
+    });
+    if (!res.ok) throw new Error("Upload HTTP " + res.status);
+    const result = await res.json();
+    const gameId = "HV-" + result.key;
+
+    const postText = `### ${proj.name} (${kind})\n\n**Temporary Game ID (Expires in 10 mins):** \`${gameId}\`\n\n*(Open HTML Haven -> click **Load Game ID** -> enter \`${gameId}\` before it expires!)*`;
+    await copyTextSafe(postText);
+    alert(`Published! 10-minute Game ID copied:\n\n${gameId}\n\nOpening GitHub Discussions so you can paste it.`);
+    window.open(GITHUB_DISCUSSIONS_URL, "_blank", "noopener");
   } catch (err) {
-    alert("Could not prepare GameHub post: " + err.message);
+    const fallbackText = `### ${proj.name} (${kind})\n\nCopy this 10-minute code and click **Load Game ID** in HTML Haven:\n\n\`\`\`text\nhaven://${packed}\n\`\`\``;
+    await copyTextSafe(fallbackText);
+    alert("Temp server busy (" + err.message + "). Copied 10-minute offline code instead!");
+    window.open(GITHUB_DISCUSSIONS_URL, "_blank", "noopener");
   }
 }
 
-async function checkSharedHashOnLoad() {
-  const hash = window.location.hash || "";
-  if (!hash.startsWith("#game=")) return false;
+async function loadByGameId(rawInput) {
+  const cleaned = rawInput.trim();
+  if (!cleaned) return;
   try {
-    const json = await decompressString(hash.slice(6));
+    let packed = "";
+    if (/^HV-[a-zA-Z0-9_-]+$/i.test(cleaned)) {
+      const key = cleaned.replace(/^HV-/i, "");
+      const res = await fetch("https://bytebin.lucko.me/" + encodeURIComponent(key));
+      if (!res.ok) throw new Error("Code not found or already expired.");
+      packed = (await res.text()).trim();
+    } else {
+      packed = cleaned.replace(/^.*?(?:#haven=|#model=|#game=|haven:\/\/)/i, "");
+    }
+
+    const json = await decompressString(packed);
     const data = JSON.parse(json);
+
+    if (data.exp && Date.now() > data.exp) {
+      throw new Error("This share code expired (10-minute limit reached).");
+    }
+
     if (data && data.h) {
+      const minsLeft = data.exp ? Math.max(1, Math.ceil((data.exp - Date.now()) / 60000)) : 10;
       const sharedProj = {
         id: "shared_" + Date.now(),
-        name: data.n || "Shared Community Game",
+        name: data.n || "Community Creation",
+        type: data.t || "game",
         ready: true,
+        attachedModelIds: [],
         chatHistory: [],
-        uiMessages: [{ role: "sys", text: "Loaded from shared community link. Click 'Remix in Studio' to edit it with your AI!" }],
+        uiMessages: [{ role: "sys", text: `Loaded via temporary Game ID (~${minsLeft} min left). Click 'Remix in Studio' to keep a permanent copy!` }],
         versions: [data.h],
         currentVer: 0,
         updatedAt: Date.now()
       };
-      switchView("ready");
+      switchTab("ready");
       openReadyPlayer(sharedProj, true);
-      return true;
     }
   } catch (e) {
-    console.warn("Could not load #game= URL:", e);
+    alert("Could not load Game ID: " + e.message);
   }
-  return false;
 }
 
 /* --- Multi-Key & Multi-Provider Cascade --- */
@@ -662,9 +1090,8 @@ function updateRouteSummary() {
 }
 
 function flashSaved() {
-  els.saveBadge.textContent = "✓ Auto-saved";
+  els.saveBadge.textContent = "Auto-saved";
   els.saveBadge.style.color = "var(--ok)";
-  els.saveBadge.style.opacity = "1";
 }
 
 function persistAll() {
@@ -673,7 +1100,7 @@ function persistAll() {
     localStorage.setItem(STORAGE_ACTIVE, activeId || "");
     flashSaved();
   } catch (e) {
-    els.saveBadge.textContent = "⚠ Storage full (export old games)";
+    els.saveBadge.textContent = "Storage full (export old items)";
     els.saveBadge.style.color = "#f59e0b";
   }
 }
@@ -682,11 +1109,14 @@ function getActiveProject() {
   return projects.find(p => p.id === activeId) || null;
 }
 
-function createProject(name = "Untitled Game", initialHtml = null) {
+function createProject(type = "game", name = null, initialHtml = null) {
+  const defaultName = type === "model" ? "Untitled 3D Model" : (type === "diorama" ? "Untitled Diorama" : "Untitled Game");
   const proj = {
     id: "proj_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-    name,
+    type,
+    name: name || defaultName,
     ready: false,
+    attachedModelIds: [],
     chatHistory: [],
     uiMessages: [],
     versions: initialHtml ? [initialHtml] : [],
@@ -705,30 +1135,32 @@ function toggleProjectReady(projId) {
   const proj = projects.find(p => p.id === projId);
   if (!proj) return;
   if (proj.versions.length === 0) {
-    alert("Build at least v1 of this game before marking it Ready to Play!");
+    alert("Generate at least v1 before saving!");
     return;
   }
   proj.ready = !proj.ready;
   persistAll();
   renderProjectList();
-  updateToolbarReadyBtn();
-  if (currentView === "ready") renderReadyGrid();
+  updateToolbarForProject(getActiveProject());
+  refreshModelPicker();
+  if (currentTab === "ready") renderReadyGrid();
 }
 
-/* --- Vertical Project List Rendering --- */
 function renderProjectList() {
   els.projectList.innerHTML = "";
   const readyCount = projects.filter(p => p.ready && p.versions.length > 0).length;
   els.readyCount.textContent = readyCount;
 
-  projects.forEach(p => {
+  const listType = currentTab === "models" ? "model" : (currentTab === "dioramas" ? "diorama" : "game");
+  const filtered = projects.filter(p => (p.type || "game") === listType);
+
+  filtered.forEach(p => {
     const item = document.createElement("div");
-    item.className = "proj-item" + (p.id === activeId && currentView === "studio" ? " active" : "");
+    item.className = "proj-item" + (p.id === activeId && currentTab !== "ready" ? " active" : "");
     item.addEventListener("click", (e) => {
       if (e.target.tagName === "BUTTON") return;
       activeId = p.id;
       persistAll();
-      switchView("studio");
       renderProjectList();
       renderActiveProject();
     });
@@ -753,19 +1185,19 @@ function renderProjectList() {
 
     const readyBtn = document.createElement("button");
     readyBtn.className = "ready-toggle" + (p.ready ? " is-ready" : "");
-    readyBtn.textContent = p.ready ? "★ Ready" : "☆ Ready";
-    readyBtn.title = "Send to Ready to Play tab";
+    readyBtn.textContent = p.ready ? "* Saved" : "Save";
     readyBtn.addEventListener("click", () => toggleProjectReady(p.id));
 
     const renBtn = document.createElement("button");
     renBtn.textContent = "Rename";
     renBtn.addEventListener("click", () => {
-      const next = prompt("Enter project name:", p.name);
+      const next = prompt("Enter new name:", p.name);
       if (next && next.trim()) {
         p.name = next.trim();
         persistAll();
         renderProjectList();
-        if (currentView === "ready") renderReadyGrid();
+        refreshModelPicker();
+        if (currentTab === "ready") renderReadyGrid();
       }
     });
 
@@ -773,17 +1205,19 @@ function renderProjectList() {
     delBtn.className = "danger";
     delBtn.textContent = "Del";
     delBtn.addEventListener("click", () => {
-      if (projects.length <= 1) {
-        alert("Cannot delete the last remaining project. Create a new one first.");
-        return;
-      }
       if (!confirm(`Delete "${p.name}" and all its versions?`)) return;
       projects = projects.filter(x => x.id !== p.id);
-      if (activeId === p.id) activeId = projects[0].id;
+      const sameType = projects.filter(x => (x.type || "game") === listType);
+      if (sameType.length === 0) {
+        createProject(listType);
+        return;
+      }
+      if (activeId === p.id) activeId = sameType[0].id;
       persistAll();
       renderProjectList();
       renderActiveProject();
-      if (currentView === "ready") renderReadyGrid();
+      refreshModelPicker();
+      if (currentTab === "ready") renderReadyGrid();
     });
 
     btns.appendChild(readyBtn);
@@ -796,103 +1230,114 @@ function renderProjectList() {
   });
 }
 
-/* --- View Switching: Studio vs Ready to Play --- */
-function switchView(view) {
-  currentView = view;
-  els.navStudio.classList.toggle("active", view === "studio");
-  els.navReady.classList.toggle("active", view === "ready");
-  els.studioContainer.style.display = view === "studio" ? "flex" : "none";
-  els.readyTabContainer.style.display = view === "ready" ? "flex" : "none";
-  renderProjectList();
-  if (view === "ready") {
+function switchTab(tab) {
+  currentTab = tab;
+  els.navGames.classList.toggle("active", tab === "games");
+  els.navModels.classList.toggle("active", tab === "models");
+  if (els.navDioramas) els.navDioramas.classList.toggle("active", tab === "dioramas");
+  els.navReady.classList.toggle("active", tab === "ready");
+
+  if (tab === "ready") {
+    els.studioContainer.style.display = "none";
+    els.readyTabContainer.style.display = "flex";
+    els.sidebarListLabel.textContent = "Game Projects";
+    renderProjectList();
     closeReadyPlayer();
     renderReadyGrid();
-  }
-}
-
-function renderReadyGrid() {
-  const readyProjects = projects.filter(p => p.ready && p.versions.length > 0);
-  els.readyGrid.innerHTML = "";
-
-  if (readyProjects.length === 0) {
-    els.readyGrid.innerHTML = `
-      <div class="empty-ready">
-        <h3>No games marked "Ready to Play" yet</h3>
-        <p style="margin-top:8px;">Click <strong>☆ Ready</strong> on any project in the left sidebar (or <strong>☆ Mark Ready</strong> in the toolbar) to send it here.</p>
-      </div>`;
     return;
   }
 
-  readyProjects.forEach(p => {
-    const card = document.createElement("div");
-    card.className = "ready-card";
+  els.readyTabContainer.style.display = "none";
+  els.studioContainer.style.display = "flex";
 
-    const top = document.createElement("div");
-    const h3 = document.createElement("h3");
-    h3.textContent = p.name;
-    const meta = document.createElement("div");
-    meta.className = "meta";
-    meta.textContent = `Version v${p.currentVer + 1} • Ready to play`;
-    top.appendChild(h3);
-    top.appendChild(meta);
+  const targetType = tab === "models" ? "model" : (tab === "dioramas" ? "diorama" : "game");
+  els.sidebarListLabel.textContent = targetType === "model" ? "3D Models" : (targetType === "diorama" ? "Animated Dioramas" : "Game Projects");
 
-    const btns = document.createElement("div");
-    btns.className = "ready-card-btns";
+  const cur = getActiveProject();
+  if (!cur || (cur.type || "game") !== targetType) {
+    const existing = projects.find(p => (p.type || "game") === targetType);
+    if (existing) {
+      activeId = existing.id;
+    } else {
+      createProject(targetType);
+      return;
+    }
+  }
+  persistAll();
+  renderProjectList();
+  renderActiveProject();
+}
 
-    const playBtn = document.createElement("button");
-    playBtn.className = "primary";
-    playBtn.textContent = "▶ Play";
-    playBtn.addEventListener("click", () => openReadyPlayer(p, false));
-
-    const pubBtn = document.createElement("button");
-    pubBtn.className = "gold";
-    pubBtn.textContent = "Publish";
-    pubBtn.addEventListener("click", () => publishToGameHub(p));
-
-    const shareBtn = document.createElement("button");
-    shareBtn.textContent = "Share Link";
-    shareBtn.addEventListener("click", () => copyShareUrl(p));
-
-    btns.appendChild(playBtn);
-    btns.appendChild(pubBtn);
-    btns.appendChild(shareBtn);
-
-    card.appendChild(top);
-    card.appendChild(btns);
-    els.readyGrid.appendChild(card);
+function refreshModelPicker() {
+  const savedModels = projects.filter(p => p.type === "model" && p.versions.length > 0);
+  els.modelPicker.innerHTML = `<option value="">-- Attach Saved 3D Model to ${getActiveProject()?.type === "diorama" ? "Diorama" : "Game"} (${savedModels.length} available) --</option>`;
+  savedModels.forEach(m => {
+    const opt = document.createElement("option");
+    opt.value = m.id;
+    opt.textContent = `${m.name} (v${m.currentVer + 1}) -> ${sanitizeAssetFnName(m.name)}(THREE)`;
+    els.modelPicker.appendChild(opt);
   });
 }
 
-function openReadyPlayer(proj, isSharedExternal) {
-  activeReadyPlayer = { proj, isSharedExternal };
-  els.readyGridWrap.style.display = "none";
-  els.readyPlayer.style.display = "flex";
-  els.readyPlayerTitle.textContent = proj.name;
-  els.readyIframe.srcdoc = proj.versions[proj.currentVer];
-  els.readyIframe.focus();
-}
-
-function closeReadyPlayer() {
-  activeReadyPlayer = null;
-  els.readyIframe.srcdoc = "";
-  els.readyPlayer.style.display = "none";
-  els.readyGridWrap.style.display = "block";
-}
-
-function updateToolbarReadyBtn() {
+function renderAttachedChips() {
   const proj = getActiveProject();
+  els.attachedChips.innerHTML = "";
+  if (!proj || proj.type === "model") return;
+  if (!Array.isArray(proj.attachedModelIds)) proj.attachedModelIds = [];
+
+  proj.attachedModelIds.forEach(mid => {
+    const m = projects.find(x => x.id === mid);
+    if (!m) return;
+    const chip = document.createElement("span");
+    chip.className = "asset-chip";
+    chip.textContent = `${m.name} (${sanitizeAssetFnName(m.name)}) `;
+    const rm = document.createElement("button");
+    rm.textContent = "x";
+    rm.title = "Detach model";
+    rm.addEventListener("click", () => {
+      proj.attachedModelIds = proj.attachedModelIds.filter(id => id !== mid);
+      persistAll();
+      renderAttachedChips();
+    });
+    chip.appendChild(rm);
+    els.attachedChips.appendChild(chip);
+  });
+}
+
+function updateToolbarForProject(proj) {
+  const isDiorama = proj && proj.type === "diorama";
+  const isModel = proj && proj.type === "model";
   const hasBuild = proj && proj.currentVer >= 0 && proj.versions.length > 0;
+
+  els.modeTitle.textContent = isModel ? "3D Model Studio Mode" : (isDiorama ? "Animated Diorama Studio" : "Game Studio Mode");
+  els.modeSub.textContent = isModel ? "Three.js Geometry + .STL / .GLB" : (isDiorama ? "Living 3D Worlds • 360° Orbit & [V] Walk-Inside" : "Full HTML5 / Three.js Games");
+  els.prompt.placeholder = isModel
+    ? "Describe a 3D object or ask for edits (e.g., 'A low-poly medieval watchtower' or 'Make the roof taller')..."
+    : (isDiorama ? "Describe an animated 3D diorama (attach saved 3D models above to place them in the scene)..." : "Describe a game (attach saved 3D models above to include them in your game)...");
+
+  els.assetBar.style.display = isModel ? "none" : "flex"; const insBtn = document.getElementById("insert-model-btn"); if (insBtn) insBtn.style.display = isDiorama ? "inline-block" : "none";
+  els.exportStl.style.display = (isModel || isDiorama) ? "inline-block" : "none";
+  els.exportGlb.style.display = (isModel || isDiorama) ? "inline-block" : "none";
+  els.reloadGame.textContent = isModel ? "Reset View" : "Restart";
+
   els.toolbarReady.disabled = !hasBuild;
-  els.toolbarReady.textContent = proj && proj.ready ? "★ Ready to Play" : "☆ Mark Ready";
+  els.toolbarReady.textContent = proj && proj.ready ? "* Saved" : "Save";
 }
 
 function renderActiveProject() {
   const proj = getActiveProject();
   if (!proj) return;
+
+  updateToolbarForProject(proj);
+  refreshModelPicker();
+  renderAttachedChips();
   els.messages.innerHTML = "";
 
   if (proj.uiMessages.length === 0) {
-    appendSysDom("Paste 1+ free API keys above (AQ..., AIza..., gsk_..., sk-or-...), click Save Keys, and describe any HTML5 game to build.");
+    const intro = proj.type === "model"
+      ? "3D Model Studio: Describe any 3D object to generate it, inspect in 3D, export as .STL/.GLB, or Save it to attach into your games!"
+      : (proj.type === "diorama" ? "Animated Diorama Studio: Describe a living 3D miniature world, or attach your Saved 3D Models above to animate them inside the scene!" : "Game Studio: Describe any browser game, or attach your Saved 3D Models above to spawn them directly inside your game!");
+    appendSysDom(intro);
   } else {
     proj.uiMessages.forEach(m => {
       if (m.role === "sys") appendSysDom(m.text);
@@ -914,7 +1359,6 @@ function renderActiveProject() {
     els.prevVer.disabled = true;
     els.nextVer.disabled = true;
   }
-  updateToolbarReadyBtn();
 }
 
 function appendSysDom(text) {
@@ -928,12 +1372,12 @@ function appendSysDom(text) {
 function appendMsgDom(role, text, verTag = null) {
   const div = document.createElement("div");
   div.className = `msg ${role}`;
-  const cleanText = text.replace(/```html[\s\S]*?```/gi, "").trim();
-  div.textContent = cleanText || (verTag ? "Updated playable build." : text);
+  const cleanText = text.replace(/```(?:html|javascript|js)?[\s\S]*?```/gi, "").trim();
+  div.textContent = cleanText || (verTag ? "Updated build." : text);
   if (verTag) {
     const pill = document.createElement("div");
     pill.className = "code-pill";
-    pill.textContent = `✓ ${verTag}`;
+    pill.textContent = `[OK] ${verTag}`;
     div.appendChild(pill);
   }
   els.messages.appendChild(div);
@@ -951,22 +1395,30 @@ function setVersion(index) {
   els.verLabel.textContent = `v${index + 1} / v${proj.versions.length}`;
   els.prevVer.disabled = index <= 0;
   els.nextVer.disabled = index >= proj.versions.length - 1;
-  updateToolbarReadyBtn();
+  updateToolbarForProject(proj);
   persistAll();
 }
 
-function extractHtml(markdown) {
-  const match = markdown.match(/```html\s*([\s\S]*?)```/i) || markdown.match(/```\s*(<!DOCTYPE html[\s\S]*?)```/i);
-  if (match) return match[1].trim();
-  if (markdown.includes("<!DOCTYPE html") || markdown.includes("<html")) {
-    const start = markdown.indexOf("<");
-    const end = markdown.lastIndexOf(">");
+function extractGameHtml(markdown) {
+  const fenceMatch = markdown.match(/```(?:html)?\s*(<!DOCTYPE html[\s\S]*?<\/html>|<html[\s\S]*?<\/html>)/i);
+  if (fenceMatch) return fenceMatch[1].trim();
+  const rawMatch = markdown.match(/(<!DOCTYPE html[\s\S]*?<\/html>|<html[\s\S]*?<\/html>)/i);
+  if (rawMatch) return rawMatch[1].trim();
+  return null;
+}
+
+function extractModelCode(markdown) {
+  const match = markdown.match(/```(?:javascript|js)?\s*([\s\S]*?)```/i);
+  if (match && (match[1].includes("buildModel") || match[1].includes("buildDiorama"))) return match[1].trim();
+  if (markdown.includes("function buildModel") || markdown.includes("function buildDiorama")) {
+    const start = markdown.indexOf("function buildModel") !== -1 ? markdown.indexOf("function buildModel") : markdown.indexOf("function buildDiorama");
+    const end = markdown.lastIndexOf("}");
     if (start !== -1 && end > start) return markdown.slice(start, end + 1);
   }
   return null;
 }
 
-async function callSingleRoute(route, apiMessages) {
+async function callSingleRoute(route, apiMessages, sysPrompt) {
   if (route.provider === "gemini") {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(route.model)}:generateContent`;
     const contents = apiMessages.map(m => ({
@@ -980,9 +1432,9 @@ async function callSingleRoute(route, apiMessages) {
         "x-goog-api-key": route.key
       },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        systemInstruction: { parts: [{ text: sysPrompt }] },
         contents,
-        generationConfig: { temperature: 0.4 }
+        generationConfig: { temperature: 0.25 }
       })
     });
     if (!res.ok) {
@@ -1001,8 +1453,8 @@ async function callSingleRoute(route, apiMessages) {
       headers,
       body: JSON.stringify({
         model: route.model,
-        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...apiMessages],
-        temperature: 0.4
+        messages: [{ role: "system", content: sysPrompt }, ...apiMessages],
+        temperature: 0.25
       })
     });
     if (!res.ok) {
@@ -1031,8 +1483,10 @@ async function sendPrompt() {
   const routes = [...baseRoutes.slice(shift), ...baseRoutes.slice(0, shift)];
   rrOffset++;
 
-  if (proj.versions.length === 0 && proj.name === "Untitled Game") {
-    proj.name = text.slice(0, 32) + (text.length > 32 ? "..." : "");
+  const isModel = proj.type === "model"; const isDiorama = proj.type === "diorama";
+  const defaultTitle = isModel ? "Untitled 3D Model" : (isDiorama ? "Untitled Diorama" : "Untitled Game");
+  if (proj.versions.length === 0 && proj.name === defaultTitle) {
+    proj.name = text.slice(0, 30) + (text.length > 30 ? "..." : "");
     renderProjectList();
   }
 
@@ -1045,12 +1499,58 @@ async function sendPrompt() {
 
   const apiMessages = [...proj.chatHistory.slice(-4)];
   let userPayload = text;
-  if (proj.currentVer >= 0) {
-    userPayload = `Current working HTML code:\n\`\`\`html\n${proj.versions[proj.currentVer]}\n\`\`\`\n\nRequested changes: ${text}`;
+
+  if (isModel) {
+    if (proj.currentVer >= 0) {
+      const currentJs = extractBuildModelJs(proj.versions[proj.currentVer]);
+      userPayload = `Current buildModel(THREE) JavaScript code:\n\`\`\`javascript\n${currentJs}\n\`\`\`\n\nRequested changes: ${text}`;
+    }
+  } else if (isDiorama) {
+    let attachedBlock = "";
+    if (Array.isArray(proj.attachedModelIds) && proj.attachedModelIds.length > 0) {
+      const helpers = proj.attachedModelIds
+        .map(id => getNamedModelHelperCode(projects.find(p => p.id === id)))
+        .filter(Boolean);
+      if (helpers.length > 0) {
+        attachedBlock = "\n\nATTACHED 3D ASSET FUNCTIONS (You MUST call these exact functions inside buildDiorama(THREE) instead of building placeholder vehicles/creatures from scratch):\n```javascript\n"
+          + helpers.map(h => h.code).join("\n\n")
+          + "\n```\nCall " + helpers.map(h => `${h.fnName}(THREE)`).join(", ") + " to spawn the user's exact saved 3D models into the diorama and animate them in update(t, dt)!";
+      }
+    }
+    if (proj.currentVer >= 0) {
+      const currentJs = extractModelCode(proj.versions[proj.currentVer]) || "";
+      userPayload = `Current buildDiorama(THREE) JavaScript code:\n\`\`\`javascript\n${currentJs}\n\`\`\`${attachedBlock}\n\nRequested changes: ${text}`;
+    } else {
+      userPayload = `${text}${attachedBlock}`;
+    }
+  } else {
+    let attachedBlock = "";
+    if (Array.isArray(proj.attachedModelIds) && proj.attachedModelIds.length > 0) {
+      const helpers = proj.attachedModelIds
+        .map(id => getNamedModelHelperCode(projects.find(p => p.id === id)))
+        .filter(Boolean);
+      if (helpers.length > 0) {
+        attachedBlock = "\n\nATTACHED 3D ASSET FUNCTIONS (Use Three.js via importmap from https://unpkg.com/three@0.170.0/build/three.module.js and include these functions verbatim to spawn the user's custom 3D models):\n```javascript\n"
+          + helpers.map(h => h.code).join("\n\n")
+          + "\n```\nCall " + helpers.map(h => `${h.fnName}(THREE)`).join(", ") + " to place these custom 3D models into the game!";
+      }
+    }
+
+    if (isDiorama && proj.currentVer >= 0) {
+      const m = proj.versions[proj.currentVer].match(/(function\s+buildDiorama\s*\([\s\S]*?)let\s+diorama\s*=/);
+      const curDioramaJs = m ? m[1].trim() : proj.versions[proj.currentVer];
+      userPayload = `Current buildDiorama(THREE) JavaScript code:\n\`\`\`javascript\n${curDioramaJs}\n\`\`\`${attachedBlock}\n\nRequested changes: ${text}`;
+    } else if (proj.currentVer >= 0) {
+      userPayload = `Current game HTML:\n\`\`\`html\n${proj.versions[proj.currentVer]}\n\`\`\`${attachedBlock}\n\nRequested changes: ${text}`;
+    } else {
+      userPayload = `${text}${attachedBlock}`;
+    }
   }
+
   apiMessages.push({ role: "user", content: userPayload });
 
-  const statusMsg = appendMsgDom("ai", `Building with ${routes[0].label}...`);
+  const sysPrompt = isModel ? MODEL_SYSTEM_PROMPT : (isDiorama ? DIORAMA_SYSTEM_PROMPT : GAME_SYSTEM_PROMPT);
+  const statusMsg = appendMsgDom("ai", `Generating with ${routes[0].label}...`);
   let reply = null;
   let usedRoute = null;
   let lastErr = null;
@@ -1062,7 +1562,7 @@ async function sendPrompt() {
       await new Promise(r => setTimeout(r, 800));
     }
     try {
-      reply = await callSingleRoute(route, apiMessages);
+      reply = await callSingleRoute(route, apiMessages, sysPrompt);
       usedRoute = route;
       break;
     } catch (err) {
@@ -1071,18 +1571,34 @@ async function sendPrompt() {
   }
 
   if (reply !== null) {
-    const html = extractHtml(reply);
     statusMsg.remove();
+    let finalHtml = null;
 
-    if (html) {
-      proj.versions.push(html);
+    if (isModel) {
+      const modelJs = extractModelCode(reply);
+      if (modelJs) finalHtml = wrapInThreeViewer(modelJs, proj.name);
+    } else if (isDiorama) {
+      const dioramaJs = extractModelCode(reply);
+      if (dioramaJs && dioramaJs.includes("buildDiorama")) {
+        const helpers = (Array.isArray(proj.attachedModelIds) ? proj.attachedModelIds : [])
+          .map(id => getNamedModelHelperCode(projects.find(p => p.id === id)))
+          .filter(Boolean);
+        finalHtml = wrapInDioramaViewer(dioramaJs, helpers);
+      }
+    } else {
+      finalHtml = extractGameHtml(reply);
+    }
+
+    if (finalHtml) {
+      proj.versions.push(finalHtml);
       const verTag = `Loaded v${proj.versions.length} via ${usedRoute.label}`;
       setVersion(proj.versions.length - 1);
       proj.uiMessages.push({ role: "ai", text: reply, verTag });
       appendMsgDom("ai", reply, verTag);
       proj.chatHistory.push({ role: "user", content: text });
-      proj.chatHistory.push({ role: "assistant", content: "Updated the game HTML successfully." });
+      proj.chatHistory.push({ role: "assistant", content: "Updated build successfully." });
       renderProjectList();
+      refreshModelPicker();
     } else {
       proj.uiMessages.push({ role: "ai", text: reply });
       appendMsgDom("ai", reply);
@@ -1092,14 +1608,81 @@ async function sendPrompt() {
     proj.updatedAt = Date.now();
     persistAll();
   } else {
-    statusMsg.textContent = `All ${routes.length} routes failed.\nLast error: ${lastErr?.message || "Unknown error"}\n\nTip: Make sure you copied the full key (not the shortened preview) and clicked Save Keys.`;
+    statusMsg.textContent = `All ${routes.length} routes failed.\nLast error: ${lastErr?.message || "Unknown error"}`;
   }
 
   els.sendBtn.disabled = false;
-  els.sandbox.focus();
 }
 
-// Config persistence
+/* --- Saved Hub Grid & Player --- */
+function renderReadyGrid() {
+  const readyProjects = projects.filter(p => p.ready && p.versions.length > 0);
+  els.readyGrid.innerHTML = "";
+
+  if (readyProjects.length === 0) {
+    els.readyGrid.innerHTML = `
+      <div class="empty-ready">
+        <h3>Nothing in Saved Hub yet</h3>
+        <p style="margin-top:8px;">Click <strong>Save</strong> on any Game or 3D Model to keep it here and make 3D models available to attach into games!</p>
+      </div>`;
+    return;
+  }
+
+  readyProjects.forEach(p => {
+    const isModel = p.type === "model";
+    const card = document.createElement("div");
+    card.className = "ready-card";
+
+    const top = document.createElement("div");
+    const h3 = document.createElement("h3");
+    h3.textContent = `[${isModel ? "3D Model" : "Game"}] ${p.name}`;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = `Version v${p.currentVer + 1} | ${isModel ? "Inspect & Export .STL/.GLB" : "Playable Browser Game"}`;
+    top.appendChild(h3);
+    top.appendChild(meta);
+
+    const btns = document.createElement("div");
+    btns.className = "ready-card-btns";
+
+    const playBtn = document.createElement("button");
+    playBtn.className = "primary";
+    playBtn.textContent = isModel ? "Inspect 3D" : "Play";
+    playBtn.addEventListener("click", () => openReadyPlayer(p, false));
+
+    const pubBtn = document.createElement("button");
+    pubBtn.className = "gold";
+    pubBtn.textContent = "Publish";
+    pubBtn.addEventListener("click", () => publishToGameHub(p));
+
+    btns.appendChild(playBtn);
+    btns.appendChild(pubBtn);
+
+    card.appendChild(top);
+    card.appendChild(btns);
+    els.readyGrid.appendChild(card);
+  });
+}
+
+function openReadyPlayer(proj, isSharedExternal) {
+  activeReadyPlayer = { proj, isSharedExternal };
+  const isModel = proj.type === "model"; const isDiorama = proj.type === "diorama";
+  els.readyGridWrap.style.display = "none";
+  els.readyPlayer.style.display = "flex";
+  els.readyPlayerTitle.textContent = proj.name;
+  els.readyStl.style.display = isModel ? "inline-block" : "none";
+  els.readyGlb.style.display = isModel ? "inline-block" : "none";
+  els.readyRestart.textContent = isModel ? "Reset View" : "Restart";
+  els.readyIframe.srcdoc = proj.versions[proj.currentVer];
+}
+
+function closeReadyPlayer() {
+  activeReadyPlayer = null;
+  els.readyIframe.srcdoc = "";
+  els.readyPlayer.style.display = "none";
+  els.readyGridWrap.style.display = "block";
+}
+
 function loadConfig() {
   const saved = JSON.parse(localStorage.getItem(STORAGE_CFG) || "{}");
   els.apikeys.value = saved.apikeys || "";
@@ -1118,27 +1701,43 @@ els.saveCfg.addEventListener("click", () => {
   appendSysDom(`Saved! ${els.routeSummary.textContent}.`);
 });
 
-// Sidebar & Tab controls
-els.navStudio.addEventListener("click", () => switchView("studio"));
-els.navReady.addEventListener("click", () => switchView("ready"));
-els.newProj.addEventListener("click", () => {
-  createProject("Untitled Game");
-  switchView("studio");
+els.loadIdBtn.addEventListener("click", async () => {
+  const id = prompt("Enter a 10-minute Game ID (e.g., HV-abc1234) or paste a haven:// code:");
+  if (id) await loadByGameId(id);
 });
+
+els.navGames.addEventListener("click", () => switchTab("games"));
+els.navModels.addEventListener("click", () => switchTab("models"));
+if (els.navDioramas) els.navDioramas.addEventListener("click", () => switchTab("dioramas"));
+els.navReady.addEventListener("click", () => switchTab("ready"));
+
+els.newProj.addEventListener("click", () => {
+  const type = currentTab === "models" ? "model" : (currentTab === "dioramas" ? "diorama" : "game");
+  if (currentTab === "ready") switchTab("games");
+  createProject(type);
+});
+
 els.toolbarReady.addEventListener("click", () => {
   const proj = getActiveProject();
   if (proj) toggleProjectReady(proj.id);
 });
 
-els.openDiscussionsBtn.addEventListener("click", () => {
-  if (!GITHUB_DISCUSSIONS_URL.includes("YOUR_USERNAME")) {
-    window.open(GITHUB_DISCUSSIONS_URL, "_blank", "noopener");
-  } else {
-    alert("Set GITHUB_DISCUSSIONS_URL at the top of the script in index.html to your GitHub repo's Discussions link!");
+els.attachModelBtn.addEventListener("click", () => {
+  const proj = getActiveProject();
+  const modelId = els.modelPicker.value;
+  if (!proj || (proj.type !== "game" && proj.type !== "diorama") || !modelId) return;
+  if (!Array.isArray(proj.attachedModelIds)) proj.attachedModelIds = [];
+  if (!proj.attachedModelIds.includes(modelId)) {
+    proj.attachedModelIds.push(modelId);
+    persistAll();
+    renderAttachedChips();
   }
 });
 
-// Editor & Preview controls
+els.openDiscussionsBtn.addEventListener("click", () => {
+  window.open(GITHUB_DISCUSSIONS_URL, "_blank", "noopener");
+});
+
 els.sendBtn.addEventListener("click", sendPrompt);
 els.prompt.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) {
@@ -1162,7 +1761,7 @@ els.toggleCode.addEventListener("click", () => {
   showingCode = !showingCode;
   els.sandbox.style.display = showingCode ? "none" : "block";
   els.codeView.style.display = showingCode ? "block" : "none";
-  els.toggleCode.textContent = showingCode ? "View Game" : "View Code";
+  els.toggleCode.textContent = showingCode ? "View Preview" : "View Code";
   if (!showingCode && proj && proj.currentVer >= 0 && proj.versions[proj.currentVer] !== els.codeView.value) {
     proj.versions[proj.currentVer] = els.codeView.value;
     els.sandbox.srcdoc = els.codeView.value;
@@ -1174,7 +1773,6 @@ els.reloadGame.addEventListener("click", () => {
   const proj = getActiveProject();
   if (proj && proj.currentVer >= 0) {
     els.sandbox.srcdoc = proj.versions[proj.currentVer];
-    els.sandbox.focus();
   }
 });
 
@@ -1183,12 +1781,33 @@ els.fullscreenGame.addEventListener("click", () => {
 });
 
 els.publishHub.addEventListener("click", () => publishToGameHub(getActiveProject()));
-els.shareLink.addEventListener("click", () => copyShareUrl(getActiveProject()));
+
+els.exportStl.addEventListener("click", () => {
+  const proj = getActiveProject();
+  if (!proj || proj.currentVer < 0) return;
+  const safeName = proj.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "model";
+  if (els.sandbox.contentWindow && typeof els.sandbox.contentWindow.downloadSTL === "function") {
+    els.sandbox.contentWindow.downloadSTL(`${safeName}-v${proj.currentVer + 1}.stl`);
+  } else {
+    alert("Wait a moment for the 3D scene to finish loading, then click Export .STL again.");
+  }
+});
+
+els.exportGlb.addEventListener("click", () => {
+  const proj = getActiveProject();
+  if (!proj || proj.currentVer < 0) return;
+  const safeName = proj.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "model";
+  if (els.sandbox.contentWindow && typeof els.sandbox.contentWindow.downloadGLB === "function") {
+    els.sandbox.contentWindow.downloadGLB(`${safeName}-v${proj.currentVer + 1}.glb`);
+  } else {
+    alert("Wait a moment for the 3D scene to finish loading, then click Export .GLB again.");
+  }
+});
 
 els.exportHtml.addEventListener("click", () => {
   const proj = getActiveProject();
   if (!proj || proj.currentVer < 0) return;
-  const safeName = proj.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "game";
+  const safeName = proj.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "project";
   const blob = new Blob([proj.versions[proj.currentVer]], { type: "text/html" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -1196,11 +1815,7 @@ els.exportHtml.addEventListener("click", () => {
   a.click();
 });
 
-// Ready Player controls
 els.readyBack.addEventListener("click", () => {
-  if (window.location.hash.startsWith("#game=")) {
-    history.replaceState(null, "", window.location.pathname + window.location.search);
-  }
   closeReadyPlayer();
   renderReadyGrid();
 });
@@ -1209,7 +1824,6 @@ els.readyRestart.addEventListener("click", () => {
   if (activeReadyPlayer) {
     const { proj } = activeReadyPlayer;
     els.readyIframe.srcdoc = proj.versions[proj.currentVer];
-    els.readyIframe.focus();
   }
 });
 
@@ -1217,31 +1831,66 @@ els.readyFullscreen.addEventListener("click", () => {
   if (els.readyIframe.requestFullscreen) els.readyIframe.requestFullscreen();
 });
 
-els.readyPublish.addEventListener("click", () => {
-  if (activeReadyPlayer) publishToGameHub(activeReadyPlayer.proj);
+els.readyStl.addEventListener("click", () => {
+  if (!activeReadyPlayer) return;
+  const safeName = activeReadyPlayer.proj.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "model";
+  if (els.readyIframe.contentWindow && typeof els.readyIframe.contentWindow.downloadSTL === "function") {
+    els.readyIframe.contentWindow.downloadSTL(`${safeName}.stl`);
+  }
 });
 
-els.readyShare.addEventListener("click", () => {
-  if (activeReadyPlayer) copyShareUrl(activeReadyPlayer.proj);
+els.readyGlb.addEventListener("click", () => {
+  if (!activeReadyPlayer) return;
+  const safeName = activeReadyPlayer.proj.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "model";
+  if (els.readyIframe.contentWindow && typeof els.readyIframe.contentWindow.downloadGLB === "function") {
+    els.readyIframe.contentWindow.downloadGLB(`${safeName}.glb`);
+  }
+});
+
+els.readyPublish.addEventListener("click", () => {
+  if (activeReadyPlayer) publishToGameHub(activeReadyPlayer.proj);
 });
 
 els.readyRemix.addEventListener("click", () => {
   if (!activeReadyPlayer) return;
   const { proj, isSharedExternal } = activeReadyPlayer;
+  const targetType = proj.type || "game";
   if (isSharedExternal) {
-    const cloned = createProject(proj.name + " (Remix)", proj.versions[proj.currentVer]);
-    cloned.uiMessages.push({ role: "sys", text: "Remixed from shared community link! Ask the AI to add new features." });
+    const cloned = createProject(targetType, proj.name + " (Remix)", proj.versions[proj.currentVer]);
+    cloned.uiMessages.push({ role: "sys", text: "Remixed from community Game ID! Ask the AI to modify it." });
     persistAll();
   } else {
     activeId = proj.id;
     persistAll();
   }
-  switchView("studio");
-  renderActiveProject();
+  switchTab(targetType === "model" ? "models" : "games");
 });
 
-// Init
-(async function init() {
+function recoverUnrenderedDioramas() {
+  let changed = false;
+  projects.forEach(p => {
+    if (p.type === "diorama" && p.versions.length === 0 && Array.isArray(p.uiMessages)) {
+      for (let i = p.uiMessages.length - 1; i >= 0; i--) {
+        const m = p.uiMessages[i];
+        if (m.role === "ai" && m.text && m.text.includes("buildDiorama")) {
+          const js = extractModelCode(m.text);
+          if (js && js.includes("buildDiorama")) {
+            const helpers = (Array.isArray(p.attachedModelIds) ? p.attachedModelIds : [])
+              .map(id => getNamedModelHelperCode(projects.find(x => x.id === id)))
+              .filter(Boolean);
+            p.versions.push(wrapInDioramaViewer(js, helpers));
+            p.currentVer = 0;
+            m.verTag = "Recovered v1";
+            changed = true;
+            break;
+          }
+        }
+      }
+    }
+  });
+  if (changed) persistAll();
+}
+function init() {
   loadConfig();
   try {
     projects = JSON.parse(localStorage.getItem(STORAGE_PROJECTS) || "[]");
@@ -1250,16 +1899,98 @@ els.readyRemix.addEventListener("click", () => {
     projects = [];
   }
 
+  recoverUnrenderedDioramas();
   if (!Array.isArray(projects) || projects.length === 0) {
-    createProject("Untitled Game");
+    createProject("game", "Untitled Game");
   } else {
-    if (!projects.some(p => p.id === activeId)) activeId = projects[0].id;
-    renderProjectList();
-    renderActiveProject();
+    const cur = projects.find(p => p.id === activeId) || projects[0];
+    activeId = cur.id;
+    switchTab((cur.type || "game") === "model" ? "models" : ((cur.type || "game") === "diorama" ? "dioramas" : "games"));
+  }
+}
+init();
+
+function insertModelIntoDiorama() {
+  const proj = getActiveProject();
+  const modelId = els.modelPicker.value;
+  if (!proj || proj.type !== "diorama" || !modelId) return;
+  const modelProj = projects.find(p => p.id === modelId);
+  if (!modelProj) return;
+
+  if (!Array.isArray(proj.attachedModelIds)) proj.attachedModelIds = [];
+  if (!proj.attachedModelIds.includes(modelId)) {
+    proj.attachedModelIds.push(modelId);
+    renderAttachedChips();
   }
 
-  await checkSharedHashOnLoad();
-})();
+  const helper = getNamedModelHelperCode(modelProj);
+  if (!helper) return;
+
+  const allHelpers = proj.attachedModelIds
+    .map(id => getNamedModelHelperCode(projects.find(p => p.id === id)))
+    .filter(Boolean);
+
+  let currentJs = proj.currentVer >= 0 ? extractModelCode(proj.versions[proj.currentVer]) : null;
+  const idx = proj.attachedModelIds.indexOf(modelId);
+  const angle = idx * 1.4;
+  const radius = idx === 0 ? 0 : 2.6;
+  const px = (Math.cos(angle) * radius).toFixed(2);
+  const pz = (Math.sin(angle) * radius).toFixed(2);
+  const varName = "inserted_" + idx + "_" + Math.floor(Math.random() * 1000);
+
+  if (!currentJs || !currentJs.includes("buildDiorama")) {
+    currentJs = `function buildDiorama(THREE) {
+  const group = new THREE.Group();
+
+  const plinth = new THREE.Mesh(
+    new THREE.CylinderGeometry(7, 7.3, 1.2, 48),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 })
+  );
+  plinth.position.y = -0.6;
+  plinth.receiveShadow = true;
+  group.add(plinth);
+
+  const topDeck = new THREE.Mesh(
+    new THREE.CylinderGeometry(6.8, 6.8, 0.15, 48),
+    new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.35 })
+  );
+  topDeck.position.y = 0.05;
+  topDeck.receiveShadow = true;
+  group.add(topDeck);
+
+  const ${varName} = ${helper.fnName}(THREE);
+  ${varName}.position.set(${px}, 0.25, ${pz});
+  group.add(${varName});
+
+  function update(t, dt) {
+    ${varName}.position.y = 0.25 + Math.sin(t * 2.0 + ${idx}) * 0.12;
+  }
+
+  return { group, update };
+}`;
+  } else {
+    const injectSnippet = `
+  const ${varName} = ${helper.fnName}(THREE);
+  ${varName}.position.set(${px}, 0.25, ${pz});
+  group.add(${varName});
+  return { group, update };`;
+    currentJs = currentJs.replace(/return\s*\{\s*group\s*,\s*update\s*\}\s*;/, injectSnippet);
+  }
+
+  const finalHtml = wrapInDioramaViewer(currentJs, allHelpers);
+  proj.versions.push(finalHtml);
+  const verTag = `Inserted ${modelProj.name} (v${proj.versions.length})`;
+  setVersion(proj.versions.length - 1);
+  proj.uiMessages.push({ role: "sys", text: verTag });
+  appendSysDom(verTag);
+  proj.updatedAt = Date.now();
+  persistAll();
+  renderProjectList();
+}
+
+const insertBtnEl = document.getElementById("insert-model-btn");
+if (insertBtnEl) insertBtnEl.addEventListener("click", insertModelIntoDiorama);
 </script>
+
 </body>
 </html>
